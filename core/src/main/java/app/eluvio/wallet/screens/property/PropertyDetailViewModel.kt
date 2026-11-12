@@ -108,6 +108,11 @@ open class PropertyDetailViewModel(
     override fun onResume() {
         super.onResume()
 
+        if (!propertyId.startsWith("iq__")) {
+            replaceSlugWithId(propertyId)
+            return
+        }
+
         // Always display Search button.
         updateState { copy(searchNavigationEvent = PropertySearchNavArgs(propertyId).asPush()) }
 
@@ -121,6 +126,23 @@ open class PropertyDetailViewModel(
 
         property
             .subscribeBy { updateState { copy(headerLogo = it.headerLogoUrl) } }
+            .addTo(disposables)
+    }
+
+    /**
+     * Some links (e.g. "property_link" hero actions) give us a slug instead of an id. Everything
+     * here assumes an id, so reopen this screen with the id the slug resolves to.
+     */
+    private fun replaceSlugWithId(slug: String) {
+        propertyStore.resolvePropertyId(slug)
+            .subscribeBy(
+                onSuccess = { id -> navigateTo(navArgs.copy(propertyId = id).asReplace()) },
+                onError = {
+                    Log.e("Error resolving property slug $slug. Popping screen", it)
+                    fireEvent(Events.NetworkError)
+                    navigateTo(NavigationEvent.GoBack)
+                }
+            )
             .addTo(disposables)
     }
 

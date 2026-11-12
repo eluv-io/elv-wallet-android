@@ -17,6 +17,7 @@ import app.eluvio.wallet.util.realm.saveTo
 import app.eluvio.wallet.util.rx.mapNotNull
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.zipWith
 import io.github.xilinjia.krdb.Realm
 import io.github.xilinjia.krdb.ext.query
@@ -165,6 +166,16 @@ class MediaPropertyStore @Inject constructor(
                 }
             }
             .distinctUntilChanged()
+    }
+
+    /**
+     * The property endpoint accepts a slug in place of an id, but everything we store is keyed by
+     * id, so slugs have to be resolved before they're used anywhere else.
+     */
+    fun resolvePropertyId(slug: String): Single<String> {
+        return apiProvider.getApi(MediaWalletV2Api::class)
+            .flatMap { api -> api.getProperty(slug) }
+            .map { it.id }
     }
 
     fun fetchMediaProperty(propertyId: String): Completable {

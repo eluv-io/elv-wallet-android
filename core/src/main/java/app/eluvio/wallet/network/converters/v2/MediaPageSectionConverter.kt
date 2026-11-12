@@ -121,6 +121,15 @@ private fun HeroActionDto.toEntity(): HeroActionEntity? {
             HeroActionEntity.BEHAVIOR_MEDIA_LINK -> mediaId = dto.mediaId?.ifEmpty { null }
             HeroActionEntity.BEHAVIOR_PAGE_LINK -> pageId = dto.pageId?.ifEmpty { null }
             HeroActionEntity.BEHAVIOR_EXTERNAL_LINK -> url = dto.url?.ifEmpty { null }
+            HeroActionEntity.BEHAVIOR_PROPERTY_LINK -> {
+                propertyId = dto.property?.ifEmpty { null }
+                pageId = dto.propertyPage?.ifEmpty { null }
+            }
+
+            HeroActionEntity.BEHAVIOR_SUBPROPERTY_LINK -> {
+                propertyId = dto.subproperty?.ifEmpty { null }
+                pageId = dto.subpropertyPage?.ifEmpty { null }
+            }
         }
         text = dto.button?.text?.ifEmpty { null }
         backgroundColor = dto.button?.backgroundColor?.ifEmpty { null }

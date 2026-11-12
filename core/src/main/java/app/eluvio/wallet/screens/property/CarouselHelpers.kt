@@ -198,6 +198,10 @@ private fun HeroActionEntity.toHeroAction(
         HeroActionEntity.BEHAVIOR_PAGE_LINK -> pageId
             ?.let { PropertyDetailNavArgs(propertyId = permissionContext.propertyId, pageId = it) }
 
+        HeroActionEntity.BEHAVIOR_PROPERTY_LINK,
+        HeroActionEntity.BEHAVIOR_SUBPROPERTY_LINK -> propertyId
+            ?.let { PropertyDetailNavArgs(propertyId = it, pageId = pageId) }
+
         HeroActionEntity.BEHAVIOR_EXTERNAL_LINK -> url
             ?.let {
                 FullscreenQRDialogNavArgs(

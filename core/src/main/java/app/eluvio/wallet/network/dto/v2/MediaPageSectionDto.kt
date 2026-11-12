@@ -98,6 +98,16 @@ data class HeroActionDto(
     /** Defined for "page_link" actions. Always a page within the current property. */
     @field:Json(name = "page_id")
     val pageId: String?,
+    /** Defined for "property_link" actions. A slug, which works anywhere a property id does. */
+    val property: String?,
+    /** Optionally defined for "property_link" actions. A page within [property]. */
+    @field:Json(name = "property_page")
+    val propertyPage: String?,
+    /** Defined for "subproperty_link" actions. */
+    val subproperty: String?,
+    /** Optionally defined for "subproperty_link" actions. A page within [subproperty]. */
+    @field:Json(name = "subproperty_page")
+    val subpropertyPage: String?,
     /** Defined for "link" actions. */
     val url: String?,
 

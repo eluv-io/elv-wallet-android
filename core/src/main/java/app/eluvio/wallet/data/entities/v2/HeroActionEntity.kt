@@ -20,6 +20,8 @@ class HeroActionEntity : EmbeddedRealmObject {
     var behavior: String? = null
     var mediaId: String? = null
     var pageId: String? = null
+    /** Defined for property/subproperty links. For property links this is a slug. */
+    var propertyId: String? = null
     var url: String? = null
 
     var text: String? = null
@@ -30,7 +32,7 @@ class HeroActionEntity : EmbeddedRealmObject {
     var borderRadius: Int? = null
 
     override fun toString(): String {
-        return "HeroActionEntity(id='$id', behavior=$behavior, mediaId=$mediaId, pageId=$pageId, url=$url, text=$text, backgroundColor=$backgroundColor, textColor=$textColor, borderColor=$borderColor, borderRadius=$borderRadius)"
+        return "HeroActionEntity(id='$id', behavior=$behavior, mediaId=$mediaId, pageId=$pageId, propertyId=$propertyId, url=$url, text=$text, backgroundColor=$backgroundColor, textColor=$textColor, borderColor=$borderColor, borderRadius=$borderRadius)"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -43,6 +45,7 @@ class HeroActionEntity : EmbeddedRealmObject {
         if (behavior != other.behavior) return false
         if (mediaId != other.mediaId) return false
         if (pageId != other.pageId) return false
+        if (propertyId != other.propertyId) return false
         if (url != other.url) return false
         if (text != other.text) return false
         if (backgroundColor != other.backgroundColor) return false
@@ -58,6 +61,7 @@ class HeroActionEntity : EmbeddedRealmObject {
         result = 31 * result + (behavior?.hashCode() ?: 0)
         result = 31 * result + (mediaId?.hashCode() ?: 0)
         result = 31 * result + (pageId?.hashCode() ?: 0)
+        result = 31 * result + (propertyId?.hashCode() ?: 0)
         result = 31 * result + (url?.hashCode() ?: 0)
         result = 31 * result + (text?.hashCode() ?: 0)
         result = 31 * result + (backgroundColor?.hashCode() ?: 0)
@@ -71,9 +75,16 @@ class HeroActionEntity : EmbeddedRealmObject {
         const val BEHAVIOR_MEDIA_LINK = "media_link"
         const val BEHAVIOR_PAGE_LINK = "page_link"
         const val BEHAVIOR_EXTERNAL_LINK = "link"
+        const val BEHAVIOR_PROPERTY_LINK = "property_link"
+        const val BEHAVIOR_SUBPROPERTY_LINK = "subproperty_link"
 
-        val supportedBehaviors =
-            setOf(BEHAVIOR_MEDIA_LINK, BEHAVIOR_PAGE_LINK, BEHAVIOR_EXTERNAL_LINK)
+        val supportedBehaviors = setOf(
+            BEHAVIOR_MEDIA_LINK,
+            BEHAVIOR_PAGE_LINK,
+            BEHAVIOR_EXTERNAL_LINK,
+            BEHAVIOR_PROPERTY_LINK,
+            BEHAVIOR_SUBPROPERTY_LINK,
+        )
     }
 
     @Module

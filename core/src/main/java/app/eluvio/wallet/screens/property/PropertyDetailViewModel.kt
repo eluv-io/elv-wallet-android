@@ -6,6 +6,7 @@ import app.eluvio.wallet.app.Events
 import app.eluvio.wallet.data.PropertyLink
 import app.eluvio.wallet.data.VideoOptionsFetcher
 import app.eluvio.wallet.data.entities.MediaEntity
+import app.eluvio.wallet.data.entities.v2.HeaderLinkEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
 import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
@@ -47,6 +48,11 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import app.eluvio.wallet.screens.property.search.PropertySearchNavArgs
+import app.eluvio.wallet.screens.qrdialogs.generic.FullscreenQRDialogNavArgs
+import androidx.navigation3.runtime.NavKey
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import app.eluvio.wallet.screens.purchaseprompt.PurchasePromptNavArgs
 
 @HiltNavArgViewModel
@@ -123,6 +129,8 @@ open class PropertyDetailViewModel(
         updateBackground()
 
         updateSubpropertySelector()
+
+        updateHeaderLinks()
 
         property
             .subscribeBy { updateState { copy(headerLogo = it.headerLogoUrl) } }
@@ -222,6 +230,77 @@ open class PropertyDetailViewModel(
             .addTo(disposables)
     }
 
+    private fun updateHeaderLinks() {
+        Flowables.combineLatest(property, tokenStore.loggedInObservable.distinctUntilChanged())
+            .subscribeBy { (property, isLoggedIn) ->
+                updateState { copy(headerLinks = headerMenu(property, isLoggedIn)) }
+            }
+            .addTo(disposables)
+    }
+
+    /** See [DynamicPageLayoutState.headerLinks]. */
+    private fun headerMenu(
+        property: MediaPropertyEntity,
+        isLoggedIn: Boolean,
+    ): ImmutableList<DynamicPageLayoutState.HeaderMenuItem>? {
+        if (!property.hasHeaderLinks) return null
+        val links = property.headerLinks.filter { it.isVisible(isLoggedIn) }
+        if (links.isEmpty()) return persistentListOf()
+
+        val mainPageId = property.mainPage?.id
+        // Header link pages sit directly on top of Home: choosing one replaces whichever page
+        // is above Home, and choosing Home clears the stack back down to it.
+        val anchor = PropertyHomeAnchor(property.id, mainPageId)
+        val isHome = navArgs.pageId == null || navArgs.pageId == mainPageId
+        val currentLinkId = links
+            .takeUnless { isHome }
+            ?.firstOrNull {
+                it.behavior == HeaderLinkEntity.BEHAVIOR_PAGE_LINK && it.pageId == navArgs.pageId
+            }
+            ?.id
+        val home = DynamicPageLayoutState.HeaderMenuItem(
+            id = "home",
+            text = "Home",
+            icon = null,
+            isHome = true,
+            isCurrent = isHome,
+            navigationEvent = NavigationEvent.PopTo(anchor, target = null),
+        )
+        val linkItems = links.mapNotNull { link ->
+            val target = link.destination(property.id) ?: return@mapNotNull null
+            DynamicPageLayoutState.HeaderMenuItem(
+                id = link.id,
+                text = link.text,
+                icon = link.icon,
+                isHome = false,
+                isCurrent = link.id == currentLinkId,
+                navigationEvent = NavigationEvent.PopTo(anchor, target),
+            )
+        }
+        return (listOf(home) + linkItems).toImmutableList()
+    }
+
+    private fun HeaderLinkEntity.destination(currentPropertyId: String): NavKey? {
+        return when (behavior) {
+            HeaderLinkEntity.BEHAVIOR_PAGE_LINK -> pageId
+                ?.let { PropertyDetailNavArgs(propertyId = currentPropertyId, pageId = it) }
+
+            HeaderLinkEntity.BEHAVIOR_PROPERTY_LINK,
+            HeaderLinkEntity.BEHAVIOR_SUBPROPERTY_LINK -> propertyId
+                ?.let { PropertyDetailNavArgs(propertyId = it, pageId = pageId) }
+
+            HeaderLinkEntity.BEHAVIOR_EXTERNAL_LINK -> url
+                ?.let {
+                    FullscreenQRDialogNavArgs(
+                        url = it,
+                        title = "Point your camera to the QR Code below for content"
+                    )
+                }
+
+            else -> null
+        }
+    }
+
     private fun updateSubpropertySelector() {
         val propertyLinks = if (navArgs.propertyLinks.isNotEmpty()) {
             // Property links provided externally. Update the isCurrent flag for each and
@@ -245,7 +324,12 @@ open class PropertyDetailViewModel(
             }
         }
 
-        propertyLinks
+        property.map { it.hasHeaderLinks }
+            .distinctUntilChanged()
+            // Header links replace the subproperty selector, so don't bother loading it.
+            .switchMap { hasHeaderLinks ->
+                if (hasHeaderLinks) Flowable.just(emptyList()) else propertyLinks
+            }
             // Maintain order, but filter out unauthorized Properties.
             .switchMap { links ->
                 // Convert each Link to a flowable that emits the PropertyLink when authorized, or empty Optional when not.

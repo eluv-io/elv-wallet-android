@@ -88,6 +88,20 @@ internal fun MobileNavigationState.handleMobileNavEvent(
             stack.add(route)
         }
 
+        is NavigationEvent.PopTo -> {
+            val route = event.target?.let { it.toMobileRoute() ?: return onUnhandled() }
+            val fallback = event.anchor.fallback.toMobileRoute() ?: return onUnhandled()
+            val stack = backStacks[topLevelRoute] ?: return
+            val anchorIndex = stack.indexOfLast(event.anchor::matches)
+            if (anchorIndex >= 0) {
+                while (stack.lastIndex > anchorIndex) stack.removeAt(stack.lastIndex)
+            } else {
+                stack.removeLastOrNull()
+                stack.add(fallback)
+            }
+            route?.let(stack::add)
+        }
+
         is NavigationEvent.SetRoot -> {
             val route = event.target.toMobileRoute() ?: return onUnhandled()
             // Reset to the start tab and pin the new route as its only entry.

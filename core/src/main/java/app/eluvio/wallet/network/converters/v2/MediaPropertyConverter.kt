@@ -1,5 +1,6 @@
 package app.eluvio.wallet.network.converters.v2
 
+import app.eluvio.wallet.data.entities.v2.HeaderLinkEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageEntity
 import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
 import app.eluvio.wallet.data.entities.v2.PropertyLoginInfoRealmEntity
@@ -14,6 +15,7 @@ import app.eluvio.wallet.network.converters.v2.permissions.toPropertyPermissions
 import app.eluvio.wallet.network.converters.v2.permissions.toSearchPermissionsEntity
 import app.eluvio.wallet.network.dto.v2.CardThemeDto
 import app.eluvio.wallet.network.dto.v2.CardThemeStateDto
+import app.eluvio.wallet.network.dto.v2.HeaderLinkDto
 import app.eluvio.wallet.network.dto.v2.LoginInfoDto
 import app.eluvio.wallet.network.dto.v2.LoginSettingsDto
 import app.eluvio.wallet.network.dto.v2.MediaPageDto
@@ -45,6 +47,10 @@ fun MediaPropertyDto.toEntity(baseUrl: String): MediaPropertyEntity? {
             .takeIf { dto.show_property_selection == true }
             ?.map { it.toEntity(baseUrl) }
             .toRealmListOrEmpty()
+        // Decided before any links are dropped below: a property that defines header links never
+        // shows the subproperty selector, even if none of its links can be shown here.
+        hasHeaderLinks = dto.headerLinks?.isNotEmpty() == true
+        headerLinks = dto.headerLinks?.mapNotNull { it.toEntity(baseUrl) }.toRealmListOrEmpty()
 
         loginInfo = dto.login?.toEntity(baseUrl)
         tvLoginCustomDomain = dto.domain?.tvLoginCustomDomain?.ifBlank { null }
@@ -67,6 +73,36 @@ fun MediaPropertyDto.toEntity(baseUrl: String): MediaPropertyEntity? {
         searchPrimaryFilterStyle = dto.search?.primaryFilterStyle?.ifEmpty { null }
         searchPrimaryFilterCardThemeId = dto.search?.primaryFilterCardThemeId?.ifEmpty { null }
     }
+}
+
+/** Returns null for links we can never show on TV: no text, unsupported behavior or no target. */
+private fun HeaderLinkDto.toEntity(baseUrl: String): HeaderLinkEntity? {
+    val dto = this
+    if (dto.hideOnTv == true) return null
+    if (dto.behavior !in HeaderLinkEntity.supportedBehaviors) return null
+    val entity = HeaderLinkEntity().apply {
+        id = dto.id
+        text = dto.text?.ifEmpty { null } ?: return null
+        icon = dto.icon?.toUrl(baseUrl)
+        behavior = dto.behavior
+        // The server doesn't clear the link fields that don't apply to the current behavior, so
+        // only read the one that does.
+        when (dto.behavior) {
+            HeaderLinkEntity.BEHAVIOR_PAGE_LINK -> pageId = dto.pageId?.ifEmpty { null }
+            HeaderLinkEntity.BEHAVIOR_EXTERNAL_LINK -> url = dto.url?.ifEmpty { null }
+            HeaderLinkEntity.BEHAVIOR_PROPERTY_LINK -> {
+                propertyId = dto.property?.ifEmpty { null }
+                pageId = dto.propertyPage?.ifEmpty { null }
+            }
+
+            HeaderLinkEntity.BEHAVIOR_SUBPROPERTY_LINK -> {
+                propertyId = dto.subproperty?.ifEmpty { null }
+                pageId = dto.subpropertyPage?.ifEmpty { null }
+            }
+        }
+        visibility = dto.visibility?.ifEmpty { null }
+    }
+    return entity.takeIf { it.pageId != null || it.propertyId != null || it.url != null }
 }
 
 private fun PropertySelectionDto.toEntity(baseUrl: String): MediaPropertyEntity.SubpropertySelectionEntity {

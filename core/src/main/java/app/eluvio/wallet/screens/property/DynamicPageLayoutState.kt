@@ -44,6 +44,13 @@ data class DynamicPageLayoutState(
 
     val propertyLinks: List<PropertyLink> = emptyList(),
 
+    /**
+     * The header links menu, starting with a "Home" item. Null when the Property defines no
+     * header links (show the subproperty selector instead), and empty when it does but none of
+     * them can be shown (show neither).
+     */
+    val headerLinks: ImmutableList<HeaderMenuItem>? = null,
+
     // For cross-app deeplinks
     val backLinkUrl: String? = null,
     val backButtonLogo: String? = null,
@@ -92,6 +99,19 @@ data class DynamicPageLayoutState(
                 requireNotNull(permissionContext.sectionId) { "PermissionContext.sectionId is null" }
         }
     }
+
+    /** A row in the header links menu. */
+    @Immutable
+    data class HeaderMenuItem(
+        val id: String,
+        val text: String,
+        val icon: FabricUrl?,
+        /** The synthetic item for the Property's main page. Drawn with a house icon. */
+        val isHome: Boolean,
+        /** Whether this is the page currently showing. */
+        val isCurrent: Boolean,
+        val navigationEvent: NavigationEvent,
+    )
 
     /**
      * A single CTA button inside a [Section.HeroActions].

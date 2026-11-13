@@ -62,6 +62,11 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
     var mainPage: MediaPageEntity? = null
     var subpropertySelection = realmListOf<SubpropertySelectionEntity>()
 
+    /** Whether the server defined any header links at all, even ones we can't show. */
+    var hasHeaderLinks: Boolean = false
+    /** The header links we can show on TV, before filtering by sign-in state. */
+    var headerLinks = realmListOf<HeaderLinkEntity>()
+
     var loginInfo: PropertyLoginInfoRealmEntity? = null
 
     // Base URL the login web app is served from for this Property, when it has a custom domain.
@@ -129,6 +134,8 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
         if (mainPageInaccessibleMessage != other.mainPageInaccessibleMessage) return false
         if (mainPage != other.mainPage) return false
         if (subpropertySelection != other.subpropertySelection) return false
+        if (hasHeaderLinks != other.hasHeaderLinks) return false
+        if (headerLinks != other.headerLinks) return false
         if (loginInfo != other.loginInfo) return false
         if (tvLoginCustomDomain != other.tvLoginCustomDomain) return false
         if (tenantId != other.tenantId) return false
@@ -163,6 +170,8 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
         result = 31 * result + (mainPageInaccessibleMessage?.hashCode() ?: 0)
         result = 31 * result + (mainPage?.hashCode() ?: 0)
         result = 31 * result + subpropertySelection.hashCode()
+        result = 31 * result + hasHeaderLinks.hashCode()
+        result = 31 * result + headerLinks.hashCode()
         result = 31 * result + (loginInfo?.hashCode() ?: 0)
         result = 31 * result + (tvLoginCustomDomain?.hashCode() ?: 0)
         result = 31 * result + (tenantId?.hashCode() ?: 0)
@@ -182,7 +191,7 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
     }
 
     override fun toString(): String {
-        return "MediaPropertyEntity(id='$id', name='$name', headerLogoUrl=$headerLogoUrl, image=$image, featuredImage=$featuredImage, featuredCardLogo=$featuredCardLogo, bgImageUrl=$bgImageUrl, bgImageWithFallback=$bgImageWithFallback, mainPageTitle=$mainPageTitle, mainPageDescription=$mainPageDescription, mainPageInaccessible=$mainPageInaccessible, mainPageInaccessibleMessage=$mainPageInaccessibleMessage, mainPage=$mainPage, subpropertySelection=$subpropertySelection, loginInfo=$loginInfo, tvLoginCustomDomain=$tvLoginCustomDomain, tenantId=$tenantId, startScreenBackground=$startScreenBackground, startScreenLogo=$startScreenLogo, countdownBackground=$countdownBackground, cardThemes=$cardThemes, cardThemeId=$cardThemeId, loginProvider='$loginProvider', permissionStates=$permissionStates, resolvedPermissions=$resolvedPermissions, rawPermissions=$rawPermissions, permissionChildren=$permissionChildren, propertyPermissions=$propertyPermissions, searchPermissions=$searchPermissions, searchPrimaryFilterStyle=$searchPrimaryFilterStyle, searchPrimaryFilterCardThemeId=$searchPrimaryFilterCardThemeId)"
+        return "MediaPropertyEntity(id='$id', name='$name', headerLogoUrl=$headerLogoUrl, image=$image, featuredImage=$featuredImage, featuredCardLogo=$featuredCardLogo, bgImageUrl=$bgImageUrl, bgImageWithFallback=$bgImageWithFallback, mainPageTitle=$mainPageTitle, mainPageDescription=$mainPageDescription, mainPageInaccessible=$mainPageInaccessible, mainPageInaccessibleMessage=$mainPageInaccessibleMessage, mainPage=$mainPage, subpropertySelection=$subpropertySelection, hasHeaderLinks=$hasHeaderLinks, headerLinks=$headerLinks, loginInfo=$loginInfo, tvLoginCustomDomain=$tvLoginCustomDomain, tenantId=$tenantId, startScreenBackground=$startScreenBackground, startScreenLogo=$startScreenLogo, countdownBackground=$countdownBackground, cardThemes=$cardThemes, cardThemeId=$cardThemeId, loginProvider='$loginProvider', permissionStates=$permissionStates, resolvedPermissions=$resolvedPermissions, rawPermissions=$rawPermissions, permissionChildren=$permissionChildren, propertyPermissions=$propertyPermissions, searchPermissions=$searchPermissions, searchPrimaryFilterStyle=$searchPrimaryFilterStyle, searchPrimaryFilterCardThemeId=$searchPrimaryFilterCardThemeId)"
     }
 
     class SubpropertySelectionEntity : EmbeddedRealmObject {

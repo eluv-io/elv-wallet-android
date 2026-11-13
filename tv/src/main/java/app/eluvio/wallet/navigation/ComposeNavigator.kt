@@ -38,6 +38,17 @@ class ComposeNavigator(
                 push(event.target)
             }
 
+            is NavigationEvent.PopTo -> {
+                val anchorIndex = backStack.indexOfLast(event.anchor::matches)
+                if (anchorIndex >= 0) {
+                    while (backStack.lastIndex > anchorIndex) backStack.removeAt(backStack.lastIndex)
+                } else {
+                    backStack.removeLastOrNull()
+                    backStack.add(event.anchor.fallback)
+                }
+                event.target?.let(::push)
+            }
+
             is NavigationEvent.SetRoot -> {
                 // Pop everything down so the new target is the only entry. Otherwise Home stays
                 // in the stack underneath, and Back from the new target loops back through Home

@@ -55,6 +55,11 @@ data class MediaPropertyDto(
     val show_property_selection: Boolean?,
     val property_selection: List<PropertySelectionDto>?,
 
+    // Links to pages/properties/URLs, shown in a menu in the page header. When defined, they
+    // replace the subproperty selector.
+    @field:Json(name = "header_links")
+    val headerLinks: List<HeaderLinkDto>? = null,
+
     val login: LoginInfoDto?,
 
     val domain: PropertyDomainDto?,
@@ -145,6 +150,40 @@ data class MediaPropertySearchDto(
     /** Points to a theme in [StylingDto.card_themes], applied to the primary filter's cards. */
     @field:Json(name = "primary_filter_card_theme_id")
     val primaryFilterCardThemeId: String?,
+)
+
+@JsonClass(generateAdapter = true)
+data class HeaderLinkDto(
+    val id: String,
+    val text: String?,
+    /** A 1:1 image, optional. */
+    val icon: AssetLinkDto?,
+    /**
+     * The server also defines "media_link", "sign_in" and other behaviors, which we don't support
+     * in the header (and therefore don't parse).
+     */
+    val behavior: String?,
+    /** Defined for "page_link" links. Always a page within the current property. */
+    @field:Json(name = "page_id")
+    val pageId: String?,
+    /** Defined for "property_link" links. A slug, which works anywhere a property id does. */
+    val property: String?,
+    /** Optionally defined for "property_link" links. A page within [property]. */
+    @field:Json(name = "property_page")
+    val propertyPage: String?,
+    /** Defined for "subproperty_link" links. */
+    val subproperty: String?,
+    /** Optionally defined for "subproperty_link" links. A page within [subproperty]. */
+    @field:Json(name = "subproperty_page")
+    val subpropertyPage: String?,
+    /** Defined for "link" links. */
+    val url: String?,
+    /** "always", "authenticated" or "unauthenticated". */
+    val visibility: String?,
+    @field:Json(name = "hide_on_tv")
+    val hideOnTv: Boolean?,
+    // Not parsed on purpose: "text_color" (all links share one color, regardless of config) and
+    // "permissions" (not supported yet).
 )
 
 @JsonClass(generateAdapter = true)

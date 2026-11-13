@@ -210,7 +210,13 @@ private fun TopActionRow(
     canFocus: Boolean,
 ) {
     val actionButtons = buildList<@Composable () -> Unit> {
-        if (state.propertyLinks.size > 1) {
+        val headerLinks = state.headerLinks
+        if (headerLinks != null) {
+            // Header links replace the subproperty switcher. The menu needs a link besides Home.
+            if (headerLinks.size > 1) {
+                add @Composable { HeaderLinksMenu(headerLinks) }
+            }
+        } else if (state.propertyLinks.size > 1) {
             add @Composable { PropertySwitcher(state) }
         }
 
@@ -380,6 +386,10 @@ class LeftAlignedPopupPositionProvider(private val yOffset: Int) : PopupPosition
     }
 }
 
+/** The page header's buttons, unfocused. */
+internal val ToolbarButtonColor = Color(0xFF2D2D2D)
+internal val ToolbarButtonFocusedGlow = Glow(Color.White, 10.dp)
+
 @Composable
 private fun ActionButton(
     icon: ImageVector,
@@ -389,18 +399,17 @@ private fun ActionButton(
 ) {
     Surface(
         onClick = onClick,
-        // Matches tvOS's IconButtonStyle: unfocused buttons sit translucent over the page art
-        // (black at 0.5, whole button at 0.7 opacity - folded together here), and focus swaps to
-        // a solid white pill that scales up.
+        // Matches tvOS (and the header links menu's pill): solid dark grey, swapping to a solid
+        // white circle that scales up and glows when focused.
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.Black.copy(alpha = 0.35f),
-            contentColor = Color.White.copy(alpha = 0.7f),
+            containerColor = ToolbarButtonColor,
+            contentColor = Color.White,
             focusedContainerColor = Color.White,
             focusedContentColor = Color(0xFF2d2d2d),
         ),
         shape = ClickableSurfaceDefaults.shape(CircleShape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.2f),
-        glow = ClickableSurfaceDefaults.glow(focusedGlow = Glow(Color.White, 10.dp)),
+        glow = ClickableSurfaceDefaults.glow(focusedGlow = ToolbarButtonFocusedGlow),
         modifier = Modifier.size(34.dp),
     ) {
         Icon(

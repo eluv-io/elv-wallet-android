@@ -8,6 +8,7 @@ import app.eluvio.wallet.app.Events
 import app.eluvio.wallet.data.FabricUrl
 import app.eluvio.wallet.data.VideoOptionsFetcher
 import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
+import app.eluvio.wallet.data.stores.DebugSettings
 import app.eluvio.wallet.data.stores.DiscoverRowsStore
 import app.eluvio.wallet.data.stores.MediaPropertyStore
 import app.eluvio.wallet.data.stores.TokenStore
@@ -34,6 +35,7 @@ class DiscoverViewModel @Inject constructor(
     private val discoverRowsStore: DiscoverRowsStore,
     private val videoOptionsFetcher: VideoOptionsFetcher,
     private val tokenStore: TokenStore,
+    private val debugSettings: DebugSettings,
     savedStateHandle: SavedStateHandle
 ) : BaseViewModel<DiscoverViewModel.State>(
     State(isLoggedIn = tokenStore.isLoggedIn),
@@ -237,8 +239,9 @@ class DiscoverViewModel @Inject constructor(
     }
 
     fun onPropertyClicked(property: State.Property) {
-        if (property.mainPageInaccessible) {
-            // The card stays focusable so the hero still follows it, but there's nothing to open.
+        if (property.mainPageInaccessible && debugSettings.bypassInaccessible.get() != true) {
+            // The card stays focusable so the hero still follows it, but there's nothing to open
+            // (unless that's bypassed from the debug menu).
             Log.d("Press ignored - main page is inaccessible: ${property.id}")
             return
         }

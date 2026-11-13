@@ -7,6 +7,7 @@ import android.widget.Switch
 import androidx.activity.ComponentActivity
 import app.eluvio.wallet.core.R
 import app.eluvio.wallet.data.SignOutHandler
+import app.eluvio.wallet.data.stores.DebugSettings
 import app.eluvio.wallet.data.stores.Environment
 import app.eluvio.wallet.data.stores.EnvironmentStore
 import app.eluvio.wallet.data.stores.FabricConfigStore
@@ -22,6 +23,7 @@ class EnvSelectActivity : ComponentActivity() {
     @Inject lateinit var environmentStore: EnvironmentStore
     @Inject lateinit var fabricConfigStore: FabricConfigStore
     @Inject lateinit var signOutHandler: SignOutHandler
+    @Inject lateinit var debugSettings: DebugSettings
 
     private val disposables = CompositeDisposable()
 
@@ -52,6 +54,12 @@ class EnvSelectActivity : ComponentActivity() {
         stagingSwitch.isChecked = environmentStore.stagingFlag.get() == true
         stagingSwitch.setOnCheckedChangeListener { _, checked ->
             environmentStore.stagingFlag.set(checked)
+        }
+
+        val bypassInaccessibleSwitch = findViewById<Switch>(R.id.bypass_inaccessible_switch)
+        bypassInaccessibleSwitch.isChecked = debugSettings.bypassInaccessible.get() == true
+        bypassInaccessibleSwitch.setOnCheckedChangeListener { _, checked ->
+            debugSettings.bypassInaccessible.set(checked)
         }
     }
 

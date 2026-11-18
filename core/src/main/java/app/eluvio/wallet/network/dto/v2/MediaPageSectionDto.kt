@@ -15,9 +15,7 @@ data class MediaPageSectionDto(
     val id: String,
     val type: String,
     val display: DisplaySettingsDto?,
-    // TODO: this also has "filter options", needs to be implemented.
-    @field:Json(name = "primary_filter")
-    val primaryFilter: String?,
+    val filters: SectionFiltersDto?,
     @field:Json(name = "secondary_filter")
     val secondaryFilter: String?,
     override val permissions: PermissionsDto?,
@@ -28,6 +26,23 @@ data class MediaPageSectionDto(
     @field:Json(name = "sections_resolved")
     val subSections: List<MediaPageSectionDto>?,
 ) : DtoWithPermissions
+
+/** A section's filter tabs. Secondary filters and grouping aren't supported yet. */
+@JsonClass(generateAdapter = true)
+data class SectionFiltersDto(
+    /** The attribute to filter by. "__media-type" filters by the media's type instead. */
+    @field:Json(name = "primary_filter")
+    val primaryFilter: String?,
+    /** The tabs, in order. An empty value is the "All" tab. */
+    @field:Json(name = "filter_options")
+    val filterOptions: List<PrimaryFilterOptionsDto>?,
+    /** "box" (the default), "text" or "image". */
+    @field:Json(name = "primary_filter_style")
+    val primaryFilterStyle: String?,
+    /** False means the tabs only show on the section's "View All" page. */
+    @field:Json(name = "show_primary_filter_in_page_view")
+    val showPrimaryFilterInPageView: Boolean?,
+)
 
 @JsonClass(generateAdapter = true)
 data class SectionItemDto(

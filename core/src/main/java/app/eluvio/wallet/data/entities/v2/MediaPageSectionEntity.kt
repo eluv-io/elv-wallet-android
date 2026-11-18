@@ -4,6 +4,7 @@ import app.eluvio.wallet.data.entities.v2.display.DisplaySettingsEntity
 import app.eluvio.wallet.data.entities.v2.permissions.EntityWithPermissions
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionSettingsEntity
 import app.eluvio.wallet.data.entities.v2.permissions.VolatilePermissionSettings
+import app.eluvio.wallet.data.entities.v2.search.PrimaryFilterOptionsEntity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -36,7 +37,14 @@ class MediaPageSectionEntity : RealmObject, EntityWithPermissions {
 
     var displaySettings: DisplaySettingsEntity? = null
 
+    /** The attribute the section's filter tabs filter by. Null when there are no tabs. */
     var primaryFilter: String? = null
+    /** The filter tabs, in order. An empty value is the "All" tab. */
+    var primaryFilterOptions = realmListOf<PrimaryFilterOptionsEntity>()
+    /** "box" (the default), "text" or "image". */
+    var primaryFilterStyle: String? = null
+    /** False means the tabs only show on the section's "View All" page. */
+    var showPrimaryFilterInPageView: Boolean = false
     var secondaryFilter: String? = null
 
     var visibility: String? = null
@@ -82,6 +90,9 @@ class MediaPageSectionEntity : RealmObject, EntityWithPermissions {
         if (items != other.items) return false
         if (displaySettings != other.displaySettings) return false
         if (primaryFilter != other.primaryFilter) return false
+        if (primaryFilterOptions != other.primaryFilterOptions) return false
+        if (primaryFilterStyle != other.primaryFilterStyle) return false
+        if (showPrimaryFilterInPageView != other.showPrimaryFilterInPageView) return false
         if (secondaryFilter != other.secondaryFilter) return false
         if (visibility != other.visibility) return false
         if (subSections != other.subSections) return false
@@ -97,6 +108,9 @@ class MediaPageSectionEntity : RealmObject, EntityWithPermissions {
         result = 31 * result + items.hashCode()
         result = 31 * result + (displaySettings?.hashCode() ?: 0)
         result = 31 * result + (primaryFilter?.hashCode() ?: 0)
+        result = 31 * result + primaryFilterOptions.hashCode()
+        result = 31 * result + (primaryFilterStyle?.hashCode() ?: 0)
+        result = 31 * result + showPrimaryFilterInPageView.hashCode()
         result = 31 * result + (secondaryFilter?.hashCode() ?: 0)
         result = 31 * result + (visibility?.hashCode() ?: 0)
         result = 31 * result + subSections.hashCode()

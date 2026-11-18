@@ -29,7 +29,7 @@ fun GetFiltersResponse.toEntity(propId: String, baseUrl: String): PropertySearch
     }
 }
 
-private fun PrimaryFilterOptionsDto.toEntity(baseUrl: String): PrimaryFilterOptionsEntity {
+fun PrimaryFilterOptionsDto.toEntity(baseUrl: String): PrimaryFilterOptionsEntity {
     val dto = this
     return PrimaryFilterOptionsEntity().apply {
         primaryFilterValue = dto.primaryFilterValue

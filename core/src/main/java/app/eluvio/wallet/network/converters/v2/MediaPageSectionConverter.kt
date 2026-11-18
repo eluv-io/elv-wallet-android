@@ -51,7 +51,19 @@ fun MediaPageSectionDto.toEntity(baseUrl: String): MediaPageSectionEntity {
             items = dto.content?.mapNotNull { it.toEntity(baseUrl) }.toRealmListOrEmpty()
         }
 
-        primaryFilter = dto.primaryFilter
+        dto.filters
+            // A lone "All" tab isn't worth showing.
+            ?.takeIf { filters ->
+                !filters.primaryFilter.isNullOrEmpty() &&
+                    filters.filterOptions.orEmpty().any { it.primaryFilterValue.isNotEmpty() }
+            }
+            ?.let { filters ->
+                primaryFilter = filters.primaryFilter
+                primaryFilterOptions =
+                    filters.filterOptions?.map { it.toEntity(baseUrl) }.toRealmListOrEmpty()
+                primaryFilterStyle = filters.primaryFilterStyle?.ifEmpty { null }
+                showPrimaryFilterInPageView = filters.showPrimaryFilterInPageView == true
+            }
         secondaryFilter = dto.secondaryFilter
 
         rawPermissions = dto.permissions?.toContentPermissionsEntity()

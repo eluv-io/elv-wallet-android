@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -32,11 +35,14 @@ import app.eluvio.wallet.screens.common.DelayedFullscreenLoader
 import app.eluvio.wallet.screens.common.Overscan
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState.CarouselItem
 import app.eluvio.wallet.screens.property.items.CarouselItemCard
+import app.eluvio.wallet.screens.property.rows.SectionFilterRow
+import app.eluvio.wallet.screens.property.rows.rememberFilteredItems
 import app.eluvio.wallet.theme.EluvioThemePreview
 import app.eluvio.wallet.theme.body_32
 import app.eluvio.wallet.util.compose.fromHex
 import app.eluvio.wallet.util.subscribeToState
 import coil3.compose.AsyncImage
+import kotlinx.collections.immutable.toImmutableList
 
 @Composable
 fun MediaGrid(vm: MediaGridViewModel) {
@@ -106,7 +112,33 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            state.items.forEach { item ->
+            val filter = state.filter
+            // Starts on the first tab, which is "All" when there is one.
+            var selectedFilterValue by remember(filter) {
+                mutableStateOf(filter?.options?.firstOrNull()?.value)
+            }
+            if (filter != null) {
+                SectionFilterRow(
+                    filter = filter,
+                    selectedValue = selectedFilterValue,
+                    onValueSelected = { selectedFilterValue = it },
+                    // The grid already has its own padding, so line up with it, but draw into
+                    // it so the focused tab isn't clipped.
+                    startPadding = 0.dp,
+                    horizontalBleed = horizPadding,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            val allItems = remember(state.items) { state.items.toImmutableList() }
+            val filteredItems = rememberFilteredItems(allItems, filter, selectedFilterValue)
+            if (filter != null && filteredItems.isEmpty()) {
+                Text(
+                    text = "Nothing to display",
+                    style = MaterialTheme.typography.body_32,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            filteredItems.forEach { item ->
                 CarouselItemCard(
                     carouselItem = item,
                     cardHeight = cardHeight,

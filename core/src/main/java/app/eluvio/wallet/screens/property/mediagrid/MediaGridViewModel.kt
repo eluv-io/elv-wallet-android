@@ -9,6 +9,7 @@ import app.eluvio.wallet.data.FabricUrl
 import app.eluvio.wallet.data.GridContentOverride
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
+import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionSettings
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionStatesEntity
@@ -20,6 +21,7 @@ import app.eluvio.wallet.data.stores.PlaybackStore
 import app.eluvio.wallet.navigation.NavigationEvent
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState
 import app.eluvio.wallet.screens.property.toCarouselItems
+import app.eluvio.wallet.screens.property.toSectionFilter
 import app.eluvio.wallet.util.compose.cardTitleAlign
 import app.eluvio.wallet.util.logging.Log
 import com.stavfx.nav3hiltvm.annotations.HiltNavArgViewModel
@@ -46,6 +48,8 @@ open class MediaGridViewModel(
         val bgImageUrl: FabricUrl? = null,
         /** How item cards align their title, or null when the section shows no titles. */
         val titleAlign: TextAlign? = TextAlign.Start,
+        /** The section's filter tabs, when showing a section that has them. */
+        val filter: DynamicPageLayoutState.Section.SectionFilter? = null,
     )
     private val permissionContext = navArgs.permissionContext
 
@@ -64,7 +68,7 @@ open class MediaGridViewModel(
                 } else if (permissionContext.mediaItemId != null) {
                     observeMediaItems(resolved)
                 } else if (permissionContext.sectionId != null) {
-                    getSectionItems(resolved.section)
+                    getSectionItems(resolved.section, resolved.property)
                 } else {
                     Flowable.error(IllegalStateException("Media grid launched without mediaItemId or sectionId."))
                 }
@@ -83,7 +87,10 @@ open class MediaGridViewModel(
             .addTo(disposables)
     }
 
-    private fun getSectionItems(section: MediaPageSectionEntity?): Flowable<State> {
+    private fun getSectionItems(
+        section: MediaPageSectionEntity?,
+        property: MediaPropertyEntity,
+    ): Flowable<State> {
         if (section == null) {
             return Flowable.error(RuntimeException("Section not found"))
         }
@@ -101,6 +108,7 @@ open class MediaGridViewModel(
                 bgColor = display?.inlineBackgroundColor,
                 bgImageUrl = display?.inlineBackgroundImageUrl,
                 titleAlign = display.cardTitleAlign,
+                filter = section.toSectionFilter(property),
             )
         )
     }

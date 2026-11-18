@@ -399,8 +399,9 @@ private fun ColumnScope.TitleRow(
                 it,
                 style = MaterialTheme.typography.body_32,
             )
+            // Only separates the title from View All, so it would push a lone View All in.
+            Spacer(modifier = Modifier.width(16.dp))
         }
-        Spacer(modifier = Modifier.width(16.dp))
 
         viewAllNavigationEvent?.let {
             ViewAllButton(it)

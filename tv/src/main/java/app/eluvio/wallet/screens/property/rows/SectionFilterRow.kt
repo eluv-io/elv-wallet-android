@@ -147,10 +147,9 @@ private fun FilterTab(
             Surface(
                 onClick = { onSelected(option.value) },
                 shape = ClickableSurfaceDefaults.shape(shape),
-                scale = ClickableSurfaceDefaults.scale(
-                    scale = if (selected) 1.08f else 1f,
-                    focusedScale = 1.08f,
-                ),
+                // The web keeps the selected tab scaled up too, but scaling grows it past its
+                // edges, so the first tab would stick out past the View All button above it.
+                scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
                 // Selected and focused look the same on the web, so tell focus apart with a glow,
                 // like the top action buttons.
                 glow = ClickableSurfaceDefaults.glow(focusedGlow = ToolbarButtonFocusedGlow),

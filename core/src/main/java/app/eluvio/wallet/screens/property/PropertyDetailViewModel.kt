@@ -10,7 +10,6 @@ import app.eluvio.wallet.data.entities.v2.HeaderLinkEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
 import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
-import app.eluvio.wallet.data.entities.v2.PropertySearchFiltersEntity
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.resolveCardTheme
 import app.eluvio.wallet.data.permissions.PermissionContext
@@ -18,7 +17,6 @@ import app.eluvio.wallet.core.BuildConfig
 import app.eluvio.wallet.data.stores.ContentStore
 import app.eluvio.wallet.data.stores.MediaPropertyStore
 import app.eluvio.wallet.data.stores.PlaybackStore
-import app.eluvio.wallet.data.stores.PropertySearchStore
 import app.eluvio.wallet.data.stores.TokenStore
 import app.eluvio.wallet.screens.dashboard.myitems.MyItemsNavArgs
 import app.eluvio.wallet.screens.dashboard.profile.ProfileNavArgs
@@ -59,7 +57,6 @@ import app.eluvio.wallet.screens.purchaseprompt.PurchasePromptNavArgs
 open class PropertyDetailViewModel(
     @NavArg private val navArgs: PropertyDetailNavArgs,
     private val propertyStore: MediaPropertyStore,
-    private val propertySearchStore: PropertySearchStore,
     private val videoOptionsFetcher: VideoOptionsFetcher,
     private val playbackStore: PlaybackStore,
     private val contentStore: ContentStore,
@@ -186,15 +183,13 @@ open class PropertyDetailViewModel(
     private fun updateSections() {
         Flowables.combineLatest(
             pageLayout,
-            propertySearchStore.getFilters(propertyId)
-                .onErrorReturnItem(PropertySearchFiltersEntity()),
             tokenStore.loggedInObservable.distinctUntilChanged()
         )
-            .switchMap { (layout, filters, isLoggedIn) ->
+            .switchMap { (layout, isLoggedIn) ->
                 val (property, page, sections) = layout
                 heroActionMedia(sections.values)
                     .map { heroMedia ->
-                        sections(property, page, sections, filters, heroMedia, isLoggedIn)
+                        sections(property, page, sections, heroMedia, isLoggedIn)
                     }
             }
             .subscribeBy(
@@ -425,7 +420,6 @@ open class PropertyDetailViewModel(
         property: MediaPropertyEntity,
         page: MediaPageEntity,
         sections: Map<String, MediaPageSectionEntity>,
-        filters: PropertySearchFiltersEntity,
         heroActionMedia: Map<String, MediaEntity>,
         isLoggedIn: Boolean,
     ): List<DynamicPageLayoutState.Section> {
@@ -445,7 +439,6 @@ open class PropertyDetailViewModel(
                 section.toDynamicSections(
                     pagePermissionContext,
                     playbackStore,
-                    filters,
                     heroActionMedia,
                     cardThemeResolver = { property.resolveCardTheme(page, it) },
                     isLoggedIn = isLoggedIn

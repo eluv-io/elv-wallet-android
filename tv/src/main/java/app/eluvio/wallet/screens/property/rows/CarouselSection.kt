@@ -178,12 +178,18 @@ private fun CarouselSectionContent(
                 // Whether or not to add padding to the start of the row.
                 val startPadding = if (showLogo) 30.dp else Overscan.horizontalPadding
 
-                var selectedFilter by remember { mutableStateOf<AttributeAndValue?>(null) }
+                val filter = item.filter
+                // Starts on the first tab, which is "All" when there is one.
+                var selectedFilterValue by remember(filter) {
+                    mutableStateOf(filter?.options?.firstOrNull()?.value)
+                }
                 val filterRowFocusRequester = remember { FocusRequester() }
 
+                // Title and View All always share the top row, with the filter tabs below it.
                 val title = display.title?.ifEmpty { null }
                 val subtitle = display.subtitle?.ifEmpty { null }
-                val hasTitleRow = title != null || subtitle != null
+                val hasTitleRow =
+                    title != null || subtitle != null || item.viewAllNavigationEvent != null
                 if (hasTitleRow) {
                     TitleRow(
                         title,
@@ -192,37 +198,23 @@ private fun CarouselSectionContent(
                         startPadding
                     )
                 }
-                val hasFilterRow =
-                    false // item.filterAttribute != null // TODO: Re-enable section filters
-                if (hasFilterRow) {
-                    val filterAttribute = item.filterAttribute!!
-                    FilterSelectorRow(
-                        selectedValue = selectedFilter?.second,
-                        attributeValues = filterAttribute.values.map { it.value }
-                            .toImmutableList(),
-                        onValueSelected = { tag ->
-                            selectedFilter = tag?.let { filterAttribute.id to it }
-                        },
+                val hasFilterRow = filter != null
+                if (filter != null) {
+                    SectionFilterRow(
+                        filter = filter,
+                        selectedValue = selectedFilterValue,
+                        onValueSelected = { selectedFilterValue = it },
+                        startPadding = startPadding,
                         modifier = Modifier
                             .focusRequester(filterRowFocusRequester)
                             .padding(top = 8.dp),
-                        item.viewAllNavigationEvent?.takeIf { !hasTitleRow },
-                        startPadding = startPadding
                     )
-                } else {
-                    val viewAllNavigationEvent = item.viewAllNavigationEvent
-                    if (!hasTitleRow && viewAllNavigationEvent != null) {
-                        ViewAllButton(
-                            viewAllNavigationEvent,
-                            modifier = Modifier.padding(start = startPadding)
-                        )
-                    }
                 }
 
                 // If we have at least one element in after the last spacer, add another one. It's
                 // brittle and duplicates the logic above, but compose makes it annoyingly hard to
                 // do any other way
-                if (hasTitleRow || hasFilterRow || item.viewAllNavigationEvent != null) {
+                if (hasTitleRow || hasFilterRow) {
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
@@ -238,12 +230,12 @@ private fun CarouselSectionContent(
                         }
                     }
                     .focusGroup() // Required to make focusRestorer() work down the line
-                val filteredItems = rememberFilteredItems(item.items, selectedFilter)
-                if (selectedFilter != null && filteredItems.isEmpty()) {
+                val filteredItems = rememberFilteredItems(item.items, filter, selectedFilterValue)
+                if (filter != null && filteredItems.isEmpty()) {
                     // This shouldn't happen on a properly configured tenant, but just in case,
                     // we want to make sure the row height stays relatively consistent.
                     Text(
-                        text = "Nothing here... yet?",
+                        text = "Nothing to display",
                         modifier = Modifier
                             .padding(horizontal = Overscan.horizontalPadding)
                             .height(approximateCardHeight)
@@ -570,101 +562,3 @@ private fun ItemRow(
         }
     }
 }
-
-@OptIn(ExperimentalComposeUiApi::class)
-@Composable
-private fun FilterSelectorRow(
-    selectedValue: String?,
-    attributeValues: ImmutableList<String>,
-    onValueSelected: (String?) -> Unit,
-    modifier: Modifier = Modifier,
-    viewAllNavigationEvent: NavigationEvent?,
-    startPadding: Dp
-) {
-    val firstItemFocusRequester = remember { FocusRequester() }
-    LazyRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        contentPadding = PaddingValues(start = startPadding, end = Overscan.horizontalPadding),
-        modifier = modifier.focusRestorer(firstItemFocusRequester),
-    ) {
-        // TODO: there might not always be an "All" option (e.g. Season 1/2/3 etc)
-        item {
-            FilterTab(
-                text = "All",
-                value = null,
-                onSelected = onValueSelected,
-                selected = selectedValue == null,
-                modifier = Modifier.focusRequester(firstItemFocusRequester)
-            )
-        }
-        items(attributeValues) { attributeValue ->
-            FilterTab(
-                text = attributeValue,
-                selected = selectedValue == attributeValue,
-                onSelected = onValueSelected
-            )
-        }
-
-        viewAllNavigationEvent?.let {
-            item { ViewAllButton(it) }
-        }
-        spacer(width = 20.dp)
-    }
-}
-
-@Composable
-private fun FilterTab(
-    text: String,
-    selected: Boolean,
-    onSelected: (String?) -> Unit,
-    modifier: Modifier = Modifier,
-    value: String? = text,
-) {
-    Surface(
-        onClick = { onSelected(value) },
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Color.Transparent,
-            contentColor = if (selected) Color.White else Color(0xFF7B7B7B),
-            pressedContainerColor = Color.Transparent,
-            disabledContainerColor = Color.Transparent,
-        ),
-        modifier = modifier
-            .onFocusChanged {
-                if (it.hasFocus) {
-                    onSelected(value)
-                }
-            }
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.body_32,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-        )
-    }
-}
-
-@Composable
-private fun rememberFilteredItems(
-    items: ImmutableList<CarouselItem>,
-    selectedFilter: Pair<String, String>?
-): ImmutableList<CarouselItem> {
-    return remember(items, selectedFilter) {
-        if (selectedFilter == null) {
-            items
-        } else {
-            items
-                .filterIsInstance<CarouselItem.Media>()
-                .filter {
-                    it.entity.attributes
-                        .firstOrNull { attribute -> attribute.id == selectedFilter.first }
-                        ?.values
-                        ?.map { tag -> tag.value }
-                        ?.contains(selectedFilter.second) == true
-                }
-                .toImmutableList()
-        }
-    }
-}
-
-typealias AttributeAndValue = Pair<String, String>

@@ -7,7 +7,6 @@ import app.eluvio.wallet.data.entities.MediaEntity
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
 import app.eluvio.wallet.data.entities.v2.HeroActionEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
-import app.eluvio.wallet.data.entities.v2.PropertySearchFiltersEntity
 import app.eluvio.wallet.data.entities.v2.SectionItemEntity
 import app.eluvio.wallet.data.entities.v2.display.CardThemeEntity
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
@@ -46,7 +45,6 @@ private const val DEFAULT_ACTION_CORNER_RADIUS = 5
 fun MediaPageSectionEntity.toDynamicSections(
     parentPermissionContext: PermissionContext,
     playbackStore: PlaybackStore,
-    filters: PropertySearchFiltersEntity? = null,
     // Hero actions only reference their target media by id, so the media items they point to have
     // to be fetched separately and handed to us here (keyed by media id).
     heroActionMedia: Map<String, MediaEntity> = emptyMap(),
@@ -64,7 +62,6 @@ fun MediaPageSectionEntity.toDynamicSections(
         MediaPageSectionEntity.TYPE_SEARCH -> listOf(
             this.toCarouselSection(
                 parentPermissionContext,
-                filters,
                 playbackStore,
                 cardThemeResolver(this)
             )
@@ -90,7 +87,6 @@ fun MediaPageSectionEntity.toDynamicSections(
                     it.toDynamicSections(
                         parentPermissionContext,
                         playbackStore,
-                        filters,
                         heroActionMedia,
                         cardThemeResolver,
                         isLoggedIn
@@ -102,9 +98,24 @@ fun MediaPageSectionEntity.toDynamicSections(
     }
 }
 
+/** The section's filter tabs, regardless of whether they show on the page. Null if it has none. */
+fun MediaPageSectionEntity.toSectionFilter(): DynamicPageLayoutState.Section.SectionFilter? {
+    val attributeId = primaryFilter ?: return null
+    val options = primaryFilterOptions
+        .map { DynamicPageLayoutState.Section.SectionFilter.Option(it.value, it.image) }
+        .toImmutableList()
+    val style = when {
+        primaryFilterStyle == "text" -> DynamicPageLayoutState.Section.SectionFilter.Style.TEXT
+        // Only when every tab has an image to show.
+        primaryFilterStyle == "image" && options.all { it.image != null } ->
+            DynamicPageLayoutState.Section.SectionFilter.Style.IMAGE
+        else -> DynamicPageLayoutState.Section.SectionFilter.Style.BOX
+    }
+    return DynamicPageLayoutState.Section.SectionFilter(attributeId, options, style)
+}
+
 private fun MediaPageSectionEntity.toCarouselSection(
     parentPermissionContext: PermissionContext,
-    filters: PropertySearchFiltersEntity? = null,
     playbackStore: PlaybackStore,
     cardTheme: CardThemeEntity?,
 ): DynamicPageLayoutState.Section.Carousel {
@@ -117,7 +128,7 @@ private fun MediaPageSectionEntity.toCarouselSection(
         VIEW_ALL_THRESHOLD_CAROUSEL
     }
     val showViewAll = items.size > displayLimit || items.size > viewAllThreshold
-    val filterAttribute = filters?.attributes?.get(primaryFilter)
+    val filter = toSectionFilter()?.takeIf { showPrimaryFilterInPageView }
 
     val gridContentOverride = this.items
         .takeIf { type == MediaPageSectionEntity.TYPE_SEARCH }
@@ -133,7 +144,7 @@ private fun MediaPageSectionEntity.toCarouselSection(
         permissionContext,
         displaySettings = displaySettings,
         items = items.take(displayLimit).toImmutableList(),
-        filterAttribute = filterAttribute,
+        filter = filter,
         viewAllNavigationEvent = MediaGridNavArgs(permissionContext, gridContentOverride)
             .takeIf { showViewAll }
             ?.asPush(),

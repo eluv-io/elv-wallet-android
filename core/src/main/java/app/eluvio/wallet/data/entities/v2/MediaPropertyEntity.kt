@@ -88,6 +88,9 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
     // The theme used by cards in this Property, unless a Page or Section overrides it.
     var cardThemeId: String? = null
 
+    /** Corners of "box" filter tabs: "rounded" (default), "squared" or "alternating". */
+    var filterStyle: String? = null
+
     @Ignore
     val loginProvider: String
         get() = loginInfo?.loginProvider ?: "ory"
@@ -144,6 +147,7 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
         if (countdownBackground != other.countdownBackground) return false
         if (cardThemes != other.cardThemes) return false
         if (cardThemeId != other.cardThemeId) return false
+        if (filterStyle != other.filterStyle) return false
         if (permissionStates != other.permissionStates) return false
         if (resolvedPermissions != other.resolvedPermissions) return false
         if (rawPermissions != other.rawPermissions) return false
@@ -180,6 +184,7 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
         result = 31 * result + (countdownBackground?.hashCode() ?: 0)
         result = 31 * result + cardThemes.hashCode()
         result = 31 * result + (cardThemeId?.hashCode() ?: 0)
+        result = 31 * result + (filterStyle?.hashCode() ?: 0)
         result = 31 * result + permissionStates.hashCode()
         result = 31 * result + (resolvedPermissions?.hashCode() ?: 0)
         result = 31 * result + (rawPermissions?.hashCode() ?: 0)
@@ -191,7 +196,7 @@ class MediaPropertyEntity : RealmObject, EntityWithPermissions {
     }
 
     override fun toString(): String {
-        return "MediaPropertyEntity(id='$id', name='$name', headerLogoUrl=$headerLogoUrl, image=$image, featuredImage=$featuredImage, featuredCardLogo=$featuredCardLogo, bgImageUrl=$bgImageUrl, bgImageWithFallback=$bgImageWithFallback, mainPageTitle=$mainPageTitle, mainPageDescription=$mainPageDescription, mainPageInaccessible=$mainPageInaccessible, mainPageInaccessibleMessage=$mainPageInaccessibleMessage, mainPage=$mainPage, subpropertySelection=$subpropertySelection, hasHeaderLinks=$hasHeaderLinks, headerLinks=$headerLinks, loginInfo=$loginInfo, tvLoginCustomDomain=$tvLoginCustomDomain, tenantId=$tenantId, startScreenBackground=$startScreenBackground, startScreenLogo=$startScreenLogo, countdownBackground=$countdownBackground, cardThemes=$cardThemes, cardThemeId=$cardThemeId, loginProvider='$loginProvider', permissionStates=$permissionStates, resolvedPermissions=$resolvedPermissions, rawPermissions=$rawPermissions, permissionChildren=$permissionChildren, propertyPermissions=$propertyPermissions, searchPermissions=$searchPermissions, searchPrimaryFilterStyle=$searchPrimaryFilterStyle, searchPrimaryFilterCardThemeId=$searchPrimaryFilterCardThemeId)"
+        return "MediaPropertyEntity(id='$id', name='$name', headerLogoUrl=$headerLogoUrl, image=$image, featuredImage=$featuredImage, featuredCardLogo=$featuredCardLogo, bgImageUrl=$bgImageUrl, bgImageWithFallback=$bgImageWithFallback, mainPageTitle=$mainPageTitle, mainPageDescription=$mainPageDescription, mainPageInaccessible=$mainPageInaccessible, mainPageInaccessibleMessage=$mainPageInaccessibleMessage, mainPage=$mainPage, subpropertySelection=$subpropertySelection, hasHeaderLinks=$hasHeaderLinks, headerLinks=$headerLinks, loginInfo=$loginInfo, tvLoginCustomDomain=$tvLoginCustomDomain, tenantId=$tenantId, startScreenBackground=$startScreenBackground, startScreenLogo=$startScreenLogo, countdownBackground=$countdownBackground, cardThemes=$cardThemes, cardThemeId=$cardThemeId, filterStyle=$filterStyle,loginProvider='$loginProvider', permissionStates=$permissionStates, resolvedPermissions=$resolvedPermissions, rawPermissions=$rawPermissions, permissionChildren=$permissionChildren, propertyPermissions=$propertyPermissions, searchPermissions=$searchPermissions, searchPrimaryFilterStyle=$searchPrimaryFilterStyle, searchPrimaryFilterCardThemeId=$searchPrimaryFilterCardThemeId)"
     }
 
     class SubpropertySelectionEntity : EmbeddedRealmObject {

@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.offset
@@ -136,10 +137,16 @@ private fun FilterTab(
             val unselectedColor = Color(0xFFCCCCCC)
             // --property-text-primary. The web's hover, focus and active states all look alike.
             val activeColor = Color.White
+            // --property-filter-border-radius
+            val shape = when (filter.corners) {
+                SectionFilter.Corners.ROUNDED -> RoundedCornerShape(7.dp)
+                SectionFilter.Corners.SQUARED -> RectangleShape
+                SectionFilter.Corners.ALTERNATING ->
+                    RoundedCornerShape(topStart = 7.dp, bottomEnd = 7.dp)
+            }
             Surface(
                 onClick = { onSelected(option.value) },
-                // --property-filter-border-radius
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(7.dp)),
+                shape = ClickableSurfaceDefaults.shape(shape),
                 scale = ClickableSurfaceDefaults.scale(
                     scale = if (selected) 1.08f else 1f,
                     focusedScale = 1.08f,

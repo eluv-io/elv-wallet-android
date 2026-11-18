@@ -7,6 +7,7 @@ import app.eluvio.wallet.data.entities.MediaEntity
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
 import app.eluvio.wallet.data.entities.v2.HeroActionEntity
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
+import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
 import app.eluvio.wallet.data.entities.v2.SectionItemEntity
 import app.eluvio.wallet.data.entities.v2.display.CardThemeEntity
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
@@ -55,6 +56,8 @@ fun MediaPageSectionEntity.toDynamicSections(
     cardThemeResolver: (MediaPageSectionEntity) -> CardThemeEntity? = { null },
     /** Hides sub-sections per [MediaPageSectionEntity.shouldHide]. Null skips the check. */
     isLoggedIn: Boolean? = null,
+    /** Styles the sections' filter tabs. */
+    property: MediaPropertyEntity? = null,
 ): List<DynamicPageLayoutState.Section> {
     return when (type) {
         MediaPageSectionEntity.TYPE_AUTOMATIC,
@@ -63,7 +66,8 @@ fun MediaPageSectionEntity.toDynamicSections(
             this.toCarouselSection(
                 parentPermissionContext,
                 playbackStore,
-                cardThemeResolver(this)
+                cardThemeResolver(this),
+                property,
             )
         )
 
@@ -89,7 +93,8 @@ fun MediaPageSectionEntity.toDynamicSections(
                         playbackStore,
                         heroActionMedia,
                         cardThemeResolver,
-                        isLoggedIn
+                        isLoggedIn,
+                        property,
                     )
                 }
         }
@@ -98,8 +103,13 @@ fun MediaPageSectionEntity.toDynamicSections(
     }
 }
 
-/** The section's filter tabs, regardless of whether they show on the page. Null if it has none. */
-fun MediaPageSectionEntity.toSectionFilter(): DynamicPageLayoutState.Section.SectionFilter? {
+/**
+ * The section's filter tabs, regardless of whether they show on the page. Null if it has none.
+ * [property] supplies the tabs' corners.
+ */
+fun MediaPageSectionEntity.toSectionFilter(
+    property: MediaPropertyEntity?,
+): DynamicPageLayoutState.Section.SectionFilter? {
     val attributeId = primaryFilter ?: return null
     val options = primaryFilterOptions
         .map { DynamicPageLayoutState.Section.SectionFilter.Option(it.value, it.image) }
@@ -111,13 +121,23 @@ fun MediaPageSectionEntity.toSectionFilter(): DynamicPageLayoutState.Section.Sec
             DynamicPageLayoutState.Section.SectionFilter.Style.IMAGE
         else -> DynamicPageLayoutState.Section.SectionFilter.Style.BOX
     }
-    return DynamicPageLayoutState.Section.SectionFilter(attributeId, options, style)
+    return DynamicPageLayoutState.Section.SectionFilter(
+        attributeId,
+        options,
+        style,
+        corners = when (property?.filterStyle) {
+            "squared" -> DynamicPageLayoutState.Section.SectionFilter.Corners.SQUARED
+            "alternating" -> DynamicPageLayoutState.Section.SectionFilter.Corners.ALTERNATING
+            else -> DynamicPageLayoutState.Section.SectionFilter.Corners.ROUNDED
+        },
+    )
 }
 
 private fun MediaPageSectionEntity.toCarouselSection(
     parentPermissionContext: PermissionContext,
     playbackStore: PlaybackStore,
     cardTheme: CardThemeEntity?,
+    property: MediaPropertyEntity?,
 ): DynamicPageLayoutState.Section.Carousel {
     val permissionContext = parentPermissionContext.copy(sectionId = id)
     val items = items.toCarouselItems(permissionContext, displaySettings, playbackStore)
@@ -128,7 +148,7 @@ private fun MediaPageSectionEntity.toCarouselSection(
         VIEW_ALL_THRESHOLD_CAROUSEL
     }
     val showViewAll = items.size > displayLimit || items.size > viewAllThreshold
-    val filter = toSectionFilter()?.takeIf { showPrimaryFilterInPageView }
+    val filter = toSectionFilter(property)?.takeIf { showPrimaryFilterInPageView }
 
     val gridContentOverride = this.items
         .takeIf { type == MediaPageSectionEntity.TYPE_SEARCH }

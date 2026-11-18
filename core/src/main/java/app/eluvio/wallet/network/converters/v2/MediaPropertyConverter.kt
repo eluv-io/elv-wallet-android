@@ -65,6 +65,7 @@ fun MediaPropertyDto.toEntity(baseUrl: String): MediaPropertyEntity? {
         cardThemes = dto.styling?.card_themes
             ?.mapValues { (themeId, theme) -> theme.toEntity(themeId) }
             .toRealmDictionaryOrEmpty()
+        filterStyle = dto.styling?.filter_style?.ifEmpty { null }
 
         permissionStates = dto.toPermissionStateEntities()
         rawPermissions = dto.permissions?.toContentPermissionsEntity()

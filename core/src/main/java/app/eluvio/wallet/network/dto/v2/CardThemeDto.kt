@@ -5,6 +5,8 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class StylingDto(
     val card_themes: Map<String, CardThemeDto>?,
+    /** Shape of "box" filter tabs: "rounded" (default), "squared" or "alternating". */
+    val filter_style: String?,
 )
 
 /**

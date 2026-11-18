@@ -441,7 +441,8 @@ open class PropertyDetailViewModel(
                     playbackStore,
                     heroActionMedia,
                     cardThemeResolver = { property.resolveCardTheme(page, it) },
-                    isLoggedIn = isLoggedIn
+                    isLoggedIn = isLoggedIn,
+                    property = property,
                 )
             }
     }

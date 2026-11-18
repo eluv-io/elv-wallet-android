@@ -106,6 +106,8 @@ data class DynamicPageLayoutState(
             /** The tabs, in order. */
             val options: ImmutableList<Option>,
             val style: Style,
+            /** The corners of [Style.BOX] tabs. */
+            val corners: Corners = Corners.ROUNDED,
         ) {
             @Immutable
             data class Option(
@@ -115,6 +117,9 @@ data class DynamicPageLayoutState(
             )
 
             enum class Style { BOX, TEXT, IMAGE }
+
+            /** ALTERNATING rounds only the top-left and bottom-right corners. */
+            enum class Corners { ROUNDED, SQUARED, ALTERNATING }
         }
     }
 

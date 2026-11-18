@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import app.eluvio.wallet.data.AspectRatio
 import app.eluvio.wallet.data.entities.RedeemableOfferEntity
 import app.eluvio.wallet.screens.common.ImageCard
+import app.eluvio.wallet.screens.common.OFFER_CARD_ASPECT_RATIO
 import app.eluvio.wallet.screens.common.WrapContentText
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState
 import app.eluvio.wallet.theme.body_32
@@ -92,8 +92,7 @@ fun OfferCard(
     ImageCard(
         imageUrl = item.imageUrl,
         contentDescription = item.name,
-        // Offer cards are always square.
-        aspectRatio = AspectRatio.SQUARE,
+        aspectRatio = OFFER_CARD_ASPECT_RATIO,
         onClick = onClick,
         modifier = modifier.size(cardHeight),
         focusedOverlay = {

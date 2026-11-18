@@ -22,6 +22,7 @@ import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.thumbnailUrlAndRatio
 import app.eluvio.wallet.screens.common.ImageCard
+import app.eluvio.wallet.screens.common.linkCardAspectRatio
 import app.eluvio.wallet.theme.EluvioThemePreview
 import app.eluvio.wallet.theme.label_24
 
@@ -49,7 +50,7 @@ fun DisplaySettingsCard(
             modifier = Modifier
                 .height(cardHeight)
                 .aspectRatio(
-                    imageAspectRatio ?: AspectRatio.WIDE,
+                    displaySettings.linkCardAspectRatio(),
                     matchHeightConstraintsFirst = true
                 )
         )

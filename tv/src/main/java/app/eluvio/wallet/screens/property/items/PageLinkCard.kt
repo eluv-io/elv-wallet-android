@@ -28,6 +28,7 @@ import app.eluvio.wallet.data.entities.v2.display.thumbnailUrlAndRatio
 import app.eluvio.wallet.data.permissions.PermissionContext
 import app.eluvio.wallet.screens.common.ImageCard
 import app.eluvio.wallet.screens.common.ShimmerImage
+import app.eluvio.wallet.screens.common.linkCardAspectRatio
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState
 import app.eluvio.wallet.theme.EluvioThemePreview
 import app.eluvio.wallet.theme.disabledItemAlpha
@@ -57,7 +58,7 @@ fun PageLinkCard(
         val cardModifier = Modifier
             .height(cardHeight)
             .aspectRatio(
-                imageAspectRatio ?: AspectRatio.WIDE,
+                display.linkCardAspectRatio(),
                 matchHeightConstraintsFirst = true
             )
         if (item.forceDisabled) {

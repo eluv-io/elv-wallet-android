@@ -95,7 +95,8 @@ fun MediaItemCard(
 ) {
     val liveVideoState by rememberLiveVideoState(media.liveVideoInfo)
     val displaySettings = media.requireDisplaySettings().withOverrides(displayOverrides)
-    val (imageUrl, aspectRatio) = displaySettings.thumbnailUrlAndRatio ?: ("" to AspectRatio.SQUARE)
+    val imageUrl = displaySettings.thumbnailUrlAndRatio?.first ?: ""
+    val aspectRatio = displaySettings.mediaCardAspectRatio()
     // Circular cards don't react to focus at all: no dim, and the same overlay either way.
     val circular = LocalCardTheme.current.isCircular(aspectRatio)
     if (forceDisabled || media.isDisabled) {

@@ -4,13 +4,12 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -35,6 +35,7 @@ import app.eluvio.wallet.screens.common.DelayedFullscreenLoader
 import app.eluvio.wallet.screens.common.Overscan
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState.CarouselItem
 import app.eluvio.wallet.screens.property.items.CarouselItemCard
+import app.eluvio.wallet.screens.property.items.cardAspectRatio
 import app.eluvio.wallet.screens.property.rows.SectionFilterRow
 import app.eluvio.wallet.screens.property.rows.rememberFilteredItems
 import app.eluvio.wallet.theme.EluvioThemePreview
@@ -43,6 +44,7 @@ import app.eluvio.wallet.util.compose.fromHex
 import app.eluvio.wallet.util.subscribeToState
 import coil3.compose.AsyncImage
 import kotlinx.collections.immutable.toImmutableList
+import kotlin.math.roundToInt
 
 @Composable
 fun MediaGrid(vm: MediaGridViewModel) {
@@ -57,7 +59,6 @@ fun MediaGrid(vm: MediaGridViewModel) {
 
 // Not sure why this lint error is flaring up, we're obviously using [BoxWithConstraintsScope.maxWidth]
 @SuppressLint("UnusedBoxWithConstraintsScope")
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MediaGrid(state: MediaGridViewModel.State) {
     BoxWithConstraints {
@@ -96,57 +97,112 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                 modifier = Modifier.matchParentSize()
             )
         }
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(horizCardSpacing),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .then(bgModifier)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = horizPadding, vertical = Overscan.verticalPadding)
-        ) {
-            state.title?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.body_32,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            val filter = state.filter
-            // Starts on the first tab, which is "All" when there is one.
-            var selectedFilterValue by remember(filter) {
-                mutableStateOf(filter?.options?.firstOrNull()?.value)
-            }
-            if (filter != null) {
-                SectionFilterRow(
-                    filter = filter,
-                    selectedValue = selectedFilterValue,
-                    onValueSelected = { selectedFilterValue = it },
-                    // The grid already has its own padding, so line up with it, but draw into
-                    // it so the focused tab isn't clipped.
-                    startPadding = 0.dp,
-                    horizontalBleed = horizPadding,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            val allItems = remember(state.items) { state.items.toImmutableList() }
-            val filteredItems = rememberFilteredItems(allItems, filter, selectedFilterValue)
-            if (filter != null && filteredItems.isEmpty()) {
-                Text(
-                    text = "Nothing to display",
-                    style = MaterialTheme.typography.body_32,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            filteredItems.forEach { item ->
-                CarouselItemCard(
-                    carouselItem = item,
-                    cardHeight = cardHeight,
-                    titleAlign = state.titleAlign,
+        val filter = state.filter
+        // Starts on the first tab, which is "All" when there is one.
+        var selectedFilterValue by remember(filter) {
+            mutableStateOf(filter?.options?.firstOrNull()?.value)
+        }
+        val allItems = remember(state.items) { state.items.toImmutableList() }
+        val filteredItems = rememberFilteredItems(allItems, filter, selectedFilterValue)
+
+        // Cards have varying widths, so a lazy grid with fixed columns won't do. Every card's
+        // width is known up front though, so pack them into rows ourselves (like FlowRow would),
+        // and lay the rows out lazily.
+        // Rounds like layout does, so the rows match what's drawn to the pixel.
+        val density = LocalDensity.current
+        val rowWidthPx = constraints.maxWidth - with(density) { horizPadding.roundToPx() } * 2
+        val rows = remember(filteredItems, cardHeight, rowWidthPx, density) {
+            with(density) {
+                packIntoRows(
+                    filteredItems,
+                    rowWidthPx = rowWidthPx,
+                    spacingPx = horizCardSpacing.roundToPx(),
+                    cardHeightPx = cardHeight.roundToPx(),
                 )
             }
         }
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(22.dp),
+            contentPadding = PaddingValues(
+                horizontal = horizPadding,
+                vertical = Overscan.verticalPadding
+            ),
+            modifier = Modifier
+                .fillMaxSize()
+                .then(bgModifier)
+        ) {
+            state.title?.let {
+                item(contentType = "title") {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.body_32,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+            if (filter != null) {
+                item(contentType = "filter") {
+                    SectionFilterRow(
+                        filter = filter,
+                        selectedValue = selectedFilterValue,
+                        onValueSelected = { selectedFilterValue = it },
+                        // The grid already has its own padding, so line up with it, but draw
+                        // into it so the focused tab isn't clipped.
+                        startPadding = 0.dp,
+                        horizontalBleed = horizPadding,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (filteredItems.isEmpty()) {
+                    item(contentType = "empty") {
+                        Text(
+                            text = "Nothing to display",
+                            style = MaterialTheme.typography.body_32,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+            items(rows, contentType = { "row" }) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(horizCardSpacing)) {
+                    row.forEach { item ->
+                        CarouselItemCard(
+                            carouselItem = item,
+                            cardHeight = cardHeight,
+                            titleAlign = state.titleAlign,
+                        )
+                    }
+                }
+            }
+        }
     }
+}
+
+/**
+ * Packs [items] into rows the way [androidx.compose.foundation.layout.FlowRow] would: as many
+ * cards as fit in a row, in order, before starting the next one. Card widths come from
+ * [cardAspectRatio], rounded the way Modifier.aspectRatio rounds them.
+ */
+private fun packIntoRows(
+    items: List<CarouselItem>,
+    rowWidthPx: Int,
+    spacingPx: Int,
+    cardHeightPx: Int,
+): List<List<CarouselItem>> {
+    val rows = mutableListOf<MutableList<CarouselItem>>()
+    var usedPx = 0
+    items.forEach { item ->
+        val widthPx = (cardHeightPx * item.cardAspectRatio).roundToInt()
+        val row = rows.lastOrNull()
+        if (row != null && usedPx + spacingPx + widthPx <= rowWidthPx) {
+            row += item
+            usedPx += spacingPx + widthPx
+        } else {
+            rows += mutableListOf(item)
+            usedPx = widthPx
+        }
+    }
+    return rows
 }
 
 /**

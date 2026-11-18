@@ -35,6 +35,9 @@ import app.eluvio.wallet.navigation.asPush
 import app.eluvio.wallet.navigation.onClickTarget
 import app.eluvio.wallet.screens.common.DIM_ANIMATION_MILLIS
 import app.eluvio.wallet.screens.common.MediaItemCard
+import app.eluvio.wallet.screens.common.OFFER_CARD_ASPECT_RATIO
+import app.eluvio.wallet.screens.common.linkCardAspectRatio
+import app.eluvio.wallet.screens.common.mediaCardAspectRatio
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState.CarouselItem
 import app.eluvio.wallet.theme.EluvioThemePreview
 import app.eluvio.wallet.theme.disabledItemAlpha
@@ -80,6 +83,24 @@ val CarouselItem.aspectRatio: Float?
         is CarouselItem.VisualOnly,
         is CarouselItem.BannerWrapper -> null
     }?.thumbnailUrlAndRatio?.second
+
+/**
+ * The aspect ratio this item's card is drawn at, from the same functions the cards use. A card is
+ * [cardHeight] tall, so this gives its width without drawing it.
+ */
+val CarouselItem.cardAspectRatio: Float
+    get() = when (this) {
+        is CarouselItem.Media ->
+            entity.requireDisplaySettings().withOverrides(displayOverrides).mediaCardAspectRatio()
+        is CarouselItem.RedeemableOffer -> OFFER_CARD_ASPECT_RATIO
+        is CarouselItem.ExternalLink -> displaySettings.linkCardAspectRatio()
+        is CarouselItem.ItemPurchase -> displaySettings.linkCardAspectRatio()
+        is CarouselItem.PageLink -> displaySettings.linkCardAspectRatio()
+        is CarouselItem.SearchPageLink -> displaySettings.linkCardAspectRatio()
+        // Banners size themselves from their image, and aren't shown in grids.
+        is CarouselItem.BannerWrapper,
+        is CarouselItem.VisualOnly -> AspectRatio.WIDE
+    }
 
 @Composable
 fun CarouselItemCard(

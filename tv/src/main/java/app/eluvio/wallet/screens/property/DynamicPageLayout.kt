@@ -21,13 +21,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,6 +42,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Devices
@@ -85,6 +94,7 @@ import app.eluvio.wallet.util.compose.icons.Switcher
 import app.eluvio.wallet.util.toHtmlAnnotated
 import coil3.compose.AsyncImage
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
@@ -120,7 +130,46 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
     // Nothing is focused when the page opens. Until the first D-pad press, the top action buttons
     // can't take focus, so that press enters the list, which sends it to the first item.
     var firstFocus by rememberSaveable { mutableStateOf(true) }
-    TopActionRow(state, scrollState, listFocusRequester, canFocus = !firstFocus)
+    val searchFocusRequester = remember { FocusRequester() }
+    val scope = rememberCoroutineScope()
+
+    // When nothing above the first focusable section can take focus (e.g. full-bleed banners fill
+    // the screen), no D-pad press can reach the list on its own.
+    val firstFocusableSectionIndex by rememberUpdatedState(
+        state.sections.indexOfFirst { it.hasFocusableItems() }
+    )
+    fun isFirstFocusableOffScreen(): Boolean {
+        val visibleItems = scrollState.layoutInfo.visibleItemsInfo
+        return firstFocusableSectionIndex > 0 && visibleItems.isNotEmpty() &&
+            visibleItems.none { it.index == firstFocusableSectionIndex }
+    }
+
+    TopActionRow(
+        state,
+        scrollState,
+        listFocusRequester,
+        canFocus = !firstFocus,
+        searchFocusRequester,
+        onMoveDown = {
+            isFirstFocusableOffScreen().also { offScreen ->
+                if (offScreen) {
+                    scope.launch {
+                        scrollState.scrollToItem(firstFocusableSectionIndex)
+                        firstItemFocusRequester.requestFocus()
+                    }
+                }
+            }
+        },
+    )
+
+    // In that case, start with the search button focused. Watched rather than checked once,
+    // because images loading in can push the first focusable section off screen.
+    LaunchedEffect(Unit) {
+        snapshotFlow { firstFocus && isFirstFocusableOffScreen() }.first { it }
+        firstFocus = false
+        withFrameNanos { } // Let the top action row recompose as focusable.
+        searchFocusRequester.requestFocus()
+    }
 
     LazyColumn(
         state = scrollState,
@@ -197,7 +246,9 @@ fun LazyListScope.sections(
 
 /** Mirrors the sections that render something focusable (see [CarouselSection]'s early return). */
 private fun DynamicPageLayoutState.Section.hasFocusableItems(): Boolean = when (this) {
-    is DynamicPageLayoutState.Section.Carousel -> displaySettings != null && items.isNotEmpty()
+    // Full-bleed banners can't take focus (see BannerItem).
+    is DynamicPageLayoutState.Section.Carousel -> displaySettings != null &&
+        items.any { it !is DynamicPageLayoutState.CarouselItem.BannerWrapper || !it.fullBleed }
     is DynamicPageLayoutState.Section.HeroActions -> actions.isNotEmpty()
     else -> false
 }
@@ -208,6 +259,9 @@ private fun TopActionRow(
     listScrollState: LazyListState,
     listFocusRequester: FocusRequester,
     canFocus: Boolean,
+    searchFocusRequester: FocusRequester,
+    /** Returns true if it handled moving focus down into the list. */
+    onMoveDown: () -> Boolean,
 ) {
     val actionButtons = buildList<@Composable () -> Unit> {
         val headerLinks = state.headerLinks
@@ -227,7 +281,7 @@ private fun TopActionRow(
             ?.let { add @Composable { MyItemsButton(it) } }
 
         state.searchNavigationEvent
-            ?.let { add @Composable { SearchButton(it) } }
+            ?.let { add @Composable { SearchButton(it, Modifier.focusRequester(searchFocusRequester)) } }
     }
     val scope = rememberCoroutineScope()
     val offset by remember(listScrollState) {
@@ -251,6 +305,9 @@ private fun TopActionRow(
             .focusProperties {
                 this.canFocus = canFocus
                 down = listFocusRequester
+            }
+            .onPreviewKeyEvent {
+                it.type == KeyEventType.KeyDown && it.key == Key.DirectionDown && onMoveDown()
             }
             .onFocusChanged {
                 if (it.hasFocus) {
@@ -291,12 +348,13 @@ private fun MyItemsButton(myItemsNavigationEvent: NavigationEvent) {
 }
 
 @Composable
-private fun SearchButton(searchNavigationEvent: NavigationEvent) {
+private fun SearchButton(searchNavigationEvent: NavigationEvent, modifier: Modifier = Modifier) {
     val navigator = LocalNavigator.current
     ActionButton(
         icon = Icons.Eluvio.Search,
         onClick = { navigator(searchNavigationEvent) },
-        contentDescription = "Search"
+        contentDescription = "Search",
+        modifier = modifier,
     )
 }
 
@@ -395,6 +453,7 @@ private fun ActionButton(
     icon: ImageVector,
     onClick: () -> Unit,
     contentDescription: String,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit = {}
 ) {
     Surface(
@@ -410,7 +469,7 @@ private fun ActionButton(
         shape = ClickableSurfaceDefaults.shape(CircleShape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.2f),
         glow = ClickableSurfaceDefaults.glow(focusedGlow = ToolbarButtonFocusedGlow),
-        modifier = Modifier.size(34.dp),
+        modifier = modifier.size(34.dp),
     ) {
         Icon(
             imageVector = icon,

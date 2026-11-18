@@ -167,7 +167,7 @@ private fun firebaseScreenTracking(backStack: NavBackStack<NavKey>, context: Con
 private fun NavBackStack<NavKey>.printOnChange(prefix: String = "navstack") {
     LaunchedEffect(this) {
         snapshotFlow { toList() }.collect { entries ->
-            Log.v("$prefix = ${entries.map { it::class.simpleName ?: it.toString() }}")
+            Log.v("$prefix = ${entries.map { it.toString() }}")
         }
     }
 }

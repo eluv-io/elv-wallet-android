@@ -251,6 +251,7 @@ private fun CarouselSectionContent(
                         filteredItems,
                         startPadding,
                         display.cardSize,
+                        forcedAspectRatio = display.forcedAspectRatio,
                         titleAlign = display.cardTitleAlign,
                         alignment = display.sectionAlignment,
                         gridColumns = gridColumns,
@@ -272,6 +273,7 @@ private fun SectionItems(
     filteredItems: ImmutableList<CarouselItem>,
     startPadding: Dp,
     cardSize: CardSize,
+    forcedAspectRatio: Float?,
     titleAlign: TextAlign?,
     alignment: Alignment.Horizontal,
     gridColumns: Int? = null,
@@ -292,10 +294,11 @@ private fun SectionItems(
         return
     }
     when (displayFormat) {
-        DisplayFormat.GRID -> ItemGrid(
+        DisplayFormat.GRID -> SectionItemGrid(
             filteredItems,
             startPadding,
             cardSize,
+            forcedAspectRatio,
             titleAlign,
             alignment,
             firstItemFocusRequester = firstItemFocusRequester,
@@ -595,8 +598,11 @@ private fun ItemRow(
 }
 
 /** How the section itself aligns its title row and cards. */
-private val DisplaySettings.sectionAlignment: Alignment.Horizontal
-    get() = when (justification) {
+internal val DisplaySettings.sectionAlignment: Alignment.Horizontal
+    get() = justification.alignment
+
+internal val TextJustification.alignment: Alignment.Horizontal
+    get() = when (this) {
         TextJustification.LEFT -> Alignment.Start
         TextJustification.CENTER -> Alignment.CenterHorizontally
         TextJustification.RIGHT -> Alignment.End

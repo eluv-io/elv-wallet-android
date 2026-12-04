@@ -124,6 +124,7 @@ open class PropertyDetailViewModel(
         updateSections()
 
         updateBackground()
+        updateBackgroundColor()
 
         updateSubpropertySelector()
 
@@ -343,6 +344,14 @@ open class PropertyDetailViewModel(
                 }
             }
             .subscribeBy { updateState { copy(propertyLinks = it) } }
+            .addTo(disposables)
+    }
+
+    private fun updateBackgroundColor() {
+        pageLayout
+            .map { (_, page, _) -> Optional.of(page.backgroundColor) }
+            .distinctUntilChanged()
+            .subscribeBy { updateState { copy(backgroundColor = it.orDefault(null).toColorOrNull()) } }
             .addTo(disposables)
     }
 

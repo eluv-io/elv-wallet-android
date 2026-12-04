@@ -259,7 +259,7 @@ private fun HeroActionEntity.toHeroAction(
     )
 }
 
-private fun String?.toColorOrNull(): Color? {
+internal fun String?.toColorOrNull(): Color? {
     val hex = this ?: return null
     return runCatching { Color(hex.toColorInt()) }
         .onFailure { Log.w("Failed to parse color: $hex") }

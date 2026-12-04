@@ -2,6 +2,7 @@ package app.eluvio.wallet.screens.property
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -40,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -113,20 +115,44 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
             )
         }
     }
-    val backgroundVideo = state.backgroundVideo
-    if (backgroundVideo != null) {
-        VideoPlayer(
-            mediaSource = backgroundVideo,
-            modifier = Modifier.fillMaxSize(),
-            fallback = bgImage
-        )
-    } else {
-        bgImage()
+    val scrollState = rememberLazyListState()
+    val scrolledFromTop = rememberScrolledFromTop(scrollState)
+
+    val backgroundColor = state.backgroundColor
+    if (backgroundColor != null) {
+        Box(Modifier.fillMaxSize().background(backgroundColor))
+    }
+    // The background art scrolls away with the page.
+    Box(Modifier.fillMaxSize().offset { IntOffset(0, -scrolledFromTop()) }) {
+        val backgroundVideo = state.backgroundVideo
+        if (backgroundVideo != null) {
+            VideoPlayer(
+                mediaSource = backgroundVideo,
+                modifier = Modifier.fillMaxSize(),
+                fallback = bgImage
+            )
+        } else {
+            bgImage()
+        }
+        if (backgroundVideo != null || state.backgroundImageUrl != null) {
+            // Matches web's .page-background__gradient: a 40% black tint over the background art,
+            // fading into the page's background color over the bottom 20%.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0.0f to Color.Black.copy(alpha = 0.4f),
+                            0.8f to Color.Black.copy(alpha = 0.4f),
+                            1.0f to (backgroundColor ?: Color.Black),
+                        )
+                    )
+            )
+        }
     }
 
     val listFocusRequester = remember { FocusRequester() }
     val firstItemFocusRequester = remember { FocusRequester() }
-    val scrollState = rememberLazyListState()
     // Nothing is focused when the page opens. Until the first D-pad press, the top action buttons
     // can't take focus, so that press enters the list, which sends it to the first item.
     var firstFocus by rememberSaveable { mutableStateOf(true) }
@@ -191,6 +217,31 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
             }
     ) {
         sections(state.sections, firstItemPadding = 50.dp, firstItemFocusRequester)
+    }
+}
+
+/**
+ * Returns how far [state] has scrolled from the very top of the list, in px. Call it from a
+ * layout-phase lambda (like Modifier.offset's) so it tracks every scroll frame.
+ * Lazy lists only know the size of the items they've laid out, so this remembers every size it
+ * sees. Until all the items above the first visible one have been seen (after a jump with
+ * scrollToItem), this assumes the top is far out of view.
+ */
+@Composable
+private fun rememberScrolledFromTop(state: LazyListState): () -> Int {
+    val itemSizes = remember(state) { mutableMapOf<Int, Int>() }
+    return remember(state) {
+        {
+            // layoutInfo isn't re-emitted on scrolls that don't add or remove items, but the
+            // scroll offset is, so it drives the updates and item sizes are only cached here.
+            state.layoutInfo.visibleItemsInfo.forEach { itemSizes[it.index] = it.size }
+            val sizesAbove = (0 until state.firstVisibleItemIndex).map { itemSizes[it] }
+            if (sizesAbove.any { it == null }) {
+                Int.MAX_VALUE / 2
+            } else {
+                sizesAbove.sumOf { it!! } + state.firstVisibleItemScrollOffset
+            }
+        }
     }
 }
 

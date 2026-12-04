@@ -28,6 +28,8 @@ value class ImmutableMediaSource(val source: MediaSource)
 data class DynamicPageLayoutState(
     val backgroundImageUrl: FabricUrl? = null,
     val backgroundVideo: ImmutableMediaSource? = null,
+    // The page's background color, which the hero background also fades into.
+    val backgroundColor: Color? = null,
     val sections: List<Section> = emptyList(),
 
     // The property's header logo. Mobile shows this in the toolbar; TV currently ignores it.

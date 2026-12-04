@@ -191,6 +191,7 @@ fun MediaPageDto.toEntity(propertyId: String, baseUrl: String): MediaPageEntity 
         description = layout.description
         descriptionRichText = layout.descriptionRichText
         cardThemeId = dto.card_theme_id?.ifEmpty { null }
+        backgroundColor = dto.background_color?.ifEmpty { null }
         rawPermissions = dto.permissions?.toContentPermissionsEntity()
         pagePermissions = dto.permissions?.toPagePermissionsEntity()
     }

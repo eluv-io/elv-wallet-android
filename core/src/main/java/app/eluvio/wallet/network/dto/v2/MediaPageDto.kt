@@ -13,6 +13,7 @@ data class MediaPageDto(
     val label: String,
     val layout: PageLayoutDto,
     val card_theme_id: String?,
+    val background_color: String?,
     override val permissions: PermissionsDto?,
 ) : DtoWithPermissions
 

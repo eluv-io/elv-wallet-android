@@ -85,8 +85,12 @@ import app.eluvio.wallet.screens.property.rows.BannerSection
 import app.eluvio.wallet.screens.property.rows.CarouselSection
 import app.eluvio.wallet.screens.property.rows.DescriptionSection
 import app.eluvio.wallet.screens.property.rows.HeroActionsSection
+import app.eluvio.wallet.screens.property.rows.SectionGridsState
 import app.eluvio.wallet.screens.property.rows.SectionHeader
 import app.eluvio.wallet.screens.property.rows.TitleSection
+import app.eluvio.wallet.screens.property.rows.gridSection
+import app.eluvio.wallet.screens.property.rows.isGrid
+import app.eluvio.wallet.screens.property.rows.rememberSectionGridsState
 import app.eluvio.wallet.theme.EluvioThemePreview
 import app.eluvio.wallet.util.compose.icons.Eluvio
 import app.eluvio.wallet.util.compose.icons.MyItemsStack
@@ -152,6 +156,7 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
     }
 
     val listFocusRequester = remember { FocusRequester() }
+    val grids = rememberSectionGridsState()
     val firstItemFocusRequester = remember { FocusRequester() }
     // Nothing is focused when the page opens. Until the first D-pad press, the top action buttons
     // can't take focus, so that press enters the list, which sends it to the first item.
@@ -216,7 +221,7 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
                 }
             }
     ) {
-        sections(state.sections, firstItemPadding = 50.dp, firstItemFocusRequester)
+        sections(state.sections, firstItemPadding = 50.dp, firstItemFocusRequester, grids)
     }
 }
 
@@ -257,16 +262,30 @@ fun LazyListScope.sections(
     firstItemPadding: Dp = 0.dp,
     // Attached to the first item of the first section that has focusable items.
     firstItemFocusRequester: FocusRequester? = null,
+    // When given, grid sections are split into a list item per row, so only the rows on screen
+    // are built. Each section still starts with one item of its own, which the first focusable
+    // section's index relies on.
+    grids: SectionGridsState? = null,
 ) {
     val firstFocusableSectionIndex = sections.indexOfFirst { it.hasFocusableItems() }
     sections.forEachIndexed { index, section ->
+        val preferredTopPadding = if (index == 0) firstItemPadding else 0.dp
+        val sectionFirstItemFocusRequester =
+            firstItemFocusRequester.takeIf { index == firstFocusableSectionIndex }
+        if (grids != null && section is DynamicPageLayoutState.Section.Carousel && section.isGrid()) {
+            gridSection(
+                key = "grid:$index",
+                section,
+                preferredTopPadding,
+                grids,
+                sectionFirstItemFocusRequester,
+            )
+            return@forEachIndexed
+        }
         item(contentType = section::class) {
-            val preferredTopPadding = if (index == 0) firstItemPadding else 0.dp
             // For now, only CarouselSection can override the top padding, so we just pass it
             // as a modifier for other sections.
             val modifier = Modifier.padding(top = preferredTopPadding)
-            val sectionFirstItemFocusRequester =
-                firstItemFocusRequester.takeIf { index == firstFocusableSectionIndex }
             when (section) {
                 is DynamicPageLayoutState.Section.Banner -> BannerSection(item = section, modifier)
 

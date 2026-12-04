@@ -213,24 +213,31 @@ fun rememberFilteredItems(
     /** Null or empty ("All") means no filtering. */
     value: String?,
 ): ImmutableList<CarouselItem> {
-    return remember(items, filter, value) {
-        if (filter == null || value.isNullOrEmpty()) {
-            items
-        } else {
-            items
-                .filterIsInstance<CarouselItem.Media>()
-                .filter {
-                    if (filter.attributeId == MEDIA_TYPE_FILTER) {
-                        it.entity.mediaType == value
-                    } else {
-                        it.entity.attributes
-                            .firstOrNull { attribute -> attribute.id == filter.attributeId }
-                            ?.values
-                            ?.any { tag -> tag.value == value } == true
-                    }
+    return remember(items, filter, value) { filterItems(items, filter, value) }
+}
+
+/** The items a filter tab shows. Null or empty [value] ("All") means no filtering. */
+fun filterItems(
+    items: ImmutableList<CarouselItem>,
+    filter: SectionFilter?,
+    value: String?,
+): ImmutableList<CarouselItem> {
+    return if (filter == null || value.isNullOrEmpty()) {
+        items
+    } else {
+        items
+            .filterIsInstance<CarouselItem.Media>()
+            .filter {
+                if (filter.attributeId == MEDIA_TYPE_FILTER) {
+                    it.entity.mediaType == value
+                } else {
+                    it.entity.attributes
+                        .firstOrNull { attribute -> attribute.id == filter.attributeId }
+                        ?.values
+                        ?.any { tag -> tag.value == value } == true
                 }
-                .toImmutableList()
-        }
+            }
+            .toImmutableList()
     }
 }
 

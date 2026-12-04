@@ -333,7 +333,7 @@ private fun SectionItems(
 }
 
 @Composable
-private fun Logo(displaySettings: DisplaySettings, topPaddingPx: Float, cardHeight: Dp) {
+internal fun Logo(displaySettings: DisplaySettings, topPaddingPx: Float, cardHeight: Dp) {
     displaySettings.logoUrl ?: return
 
     val focusManager = LocalFocusManager.current
@@ -395,7 +395,7 @@ private fun Logo(displaySettings: DisplaySettings, topPaddingPx: Float, cardHeig
 }
 
 @Composable
-private fun ColumnScope.TitleRow(
+internal fun ColumnScope.TitleRow(
     title: String?,
     subtitle: String?,
     viewAllNavigationEvent: NavigationEvent?,

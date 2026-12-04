@@ -7,9 +7,11 @@ import app.eluvio.wallet.app.BaseViewModel
 import app.eluvio.wallet.app.Events
 import app.eluvio.wallet.data.FabricUrl
 import app.eluvio.wallet.data.GridContentOverride
+import app.eluvio.wallet.data.entities.v2.CardSize
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
 import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
+import app.eluvio.wallet.data.entities.v2.TextJustification
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionSettings
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionStatesEntity
@@ -50,6 +52,12 @@ open class MediaGridViewModel(
         val titleAlign: TextAlign? = TextAlign.Start,
         /** The section's filter tabs, when showing a section that has them. */
         val filter: DynamicPageLayoutState.Section.SectionFilter? = null,
+        /** The section's card size, or null when showing a media list, which has none. */
+        val cardSize: CardSize? = null,
+        /** The section's aspect ratio, when it sets one for all its cards. */
+        val forcedAspectRatio: Float? = null,
+        /** How the section aligns its cards. */
+        val justification: TextJustification = TextJustification.LEFT,
     )
     private val permissionContext = navArgs.permissionContext
 
@@ -109,6 +117,9 @@ open class MediaGridViewModel(
                 bgImageUrl = display?.inlineBackgroundImageUrl,
                 titleAlign = display.cardTitleAlign,
                 filter = section.toSectionFilter(property),
+                cardSize = display?.cardSize,
+                forcedAspectRatio = display?.forcedAspectRatio,
+                justification = display?.justification ?: TextJustification.LEFT,
             )
         )
     }

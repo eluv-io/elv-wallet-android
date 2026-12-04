@@ -26,13 +26,14 @@ import kotlinx.collections.immutable.toImmutableList
 import app.eluvio.wallet.screens.property.mediagrid.MediaGridNavArgs
 
 /**
- * The maximum number of items to display in a carousel before showing a "View All" button for "carousel" sections.
+ * The maximum number of items to display in a carousel before showing a "View All" button for
+ * "carousel" sections that don't set a display_limit.
  */
 private const val VIEW_ALL_THRESHOLD_CAROUSEL = 5
 
 /**
- * The maximum number of items to display in a grid before showing a "View All" button for "grid" sections.
- * This is set to a high value to avoid showing the "View All" button in most cases.
+ * The maximum number of items to display in a grid before showing a "View All" button for "grid"
+ * sections that don't set a display_limit. This is set to a high value to avoid showing the "View All" button in most cases.
  */
 private const val VIEW_ALL_THRESHOLD_GRID = 1000
 
@@ -142,12 +143,14 @@ private fun MediaPageSectionEntity.toCarouselSection(
     val permissionContext = parentPermissionContext.copy(sectionId = id)
     val items = items.toCarouselItems(permissionContext, displaySettings, playbackStore)
     val displayLimit = displaySettings?.displayLimit?.takeIf { it > 0 } ?: items.size
-    val viewAllThreshold = if (displaySettings?.displayFormat == DisplayFormat.GRID) {
-        VIEW_ALL_THRESHOLD_GRID
-    } else {
-        VIEW_ALL_THRESHOLD_CAROUSEL
+    // Same as web: a set display_limit replaces the default threshold, and only carousels and
+    // grids ever show View All.
+    val viewAllThreshold = when (displaySettings?.displayFormat) {
+        DisplayFormat.CAROUSEL -> displaySettings?.displayLimit ?: VIEW_ALL_THRESHOLD_CAROUSEL
+        DisplayFormat.GRID -> displaySettings?.displayLimit ?: VIEW_ALL_THRESHOLD_GRID
+        else -> null
     }
-    val showViewAll = items.size > displayLimit || items.size > viewAllThreshold
+    val showViewAll = viewAllThreshold != null && items.size > viewAllThreshold
     val filter = toSectionFilter(property)?.takeIf { showPrimaryFilterInPageView }
 
     val gridContentOverride = this.items

@@ -32,6 +32,9 @@ interface DisplaySettings {
     val logoUrl: FabricUrl?
     val logoText: String?
 
+    // For Sections: Shows next to the title
+    val titleIconUrl: FabricUrl?
+
     // Hex color
     val inlineBackgroundColor: String?
     val inlineBackgroundImageUrl: FabricUrl?
@@ -56,6 +59,9 @@ interface DisplaySettings {
 
     /** How the section's item cards align their text. Only Sections define this. */
     val textJustification: TextJustification
+
+    /** How the section itself aligns. Only Sections define this. */
+    val justification: TextJustification
 }
 
 /**
@@ -96,6 +102,7 @@ data class SimpleDisplaySettings(
     override val cardSize: CardSize = CardSize.MEDIUM,
     override val logoUrl: FabricUrl? = null,
     override val logoText: String? = null,
+    override val titleIconUrl: FabricUrl? = null,
     override val inlineBackgroundColor: String? = null,
     override val inlineBackgroundImageUrl: FabricUrl? = null,
     override val heroBackgroundImageUrl: FabricUrl? = null,
@@ -105,6 +112,7 @@ data class SimpleDisplaySettings(
     override val cardThemeId: String? = null,
     override val showItemTitles: Boolean? = null,
     override val textJustification: TextJustification = TextJustification.LEFT,
+    override val justification: TextJustification = TextJustification.LEFT,
 ) : DisplaySettings {
     companion object {
         fun from(other: DisplaySettings?, forcedAspectRatio: Float? = null): SimpleDisplaySettings {
@@ -123,6 +131,7 @@ data class SimpleDisplaySettings(
                 cardSize = other?.cardSize ?: CardSize.MEDIUM,
                 logoUrl = other?.logoUrl,
                 logoText = other?.logoText,
+                titleIconUrl = other?.titleIconUrl,
                 inlineBackgroundColor = other?.inlineBackgroundColor,
                 inlineBackgroundImageUrl = other?.inlineBackgroundImageUrl,
                 heroBackgroundImageUrl = other?.heroBackgroundImageUrl,
@@ -132,6 +141,7 @@ data class SimpleDisplaySettings(
                 cardThemeId = other?.cardThemeId,
                 showItemTitles = other?.showItemTitles,
                 textJustification = other?.textJustification ?: TextJustification.LEFT,
+                justification = other?.justification ?: TextJustification.LEFT,
             )
         }
     }
@@ -157,6 +167,7 @@ fun DisplaySettings.withOverrides(overrides: DisplaySettings?): DisplaySettings 
         cardSize = overrides.cardSize.takeIf { it != CardSize.MEDIUM } ?: default.cardSize,
         logoUrl = overrides.logoUrl ?: default.logoUrl,
         logoText = overrides.logoText?.ifEmpty { null } ?: default.logoText,
+        titleIconUrl = overrides.titleIconUrl ?: default.titleIconUrl,
         inlineBackgroundColor = overrides.inlineBackgroundColor?.ifEmpty { null }
             ?: default.inlineBackgroundColor,
         inlineBackgroundImageUrl = overrides.inlineBackgroundImageUrl
@@ -169,5 +180,7 @@ fun DisplaySettings.withOverrides(overrides: DisplaySettings?): DisplaySettings 
         showItemTitles = overrides.showItemTitles ?: default.showItemTitles,
         textJustification = overrides.textJustification.takeIf { it != TextJustification.LEFT }
             ?: default.textJustification,
+        justification = overrides.justification.takeIf { it != TextJustification.LEFT }
+            ?: default.justification,
     )
 }

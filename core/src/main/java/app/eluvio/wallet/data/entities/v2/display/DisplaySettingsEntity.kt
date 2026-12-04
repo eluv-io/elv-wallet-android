@@ -40,6 +40,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
 
     override var logoUrl: FabricUrlEntity? = null
     override var logoText: String? = null
+    override var titleIconUrl: FabricUrlEntity? = null
     override var inlineBackgroundColor: String? = null
     override var inlineBackgroundImageUrl: FabricUrlEntity? = null
 
@@ -58,8 +59,12 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
     override var textJustification: TextJustification by realmEnum(::_textJustification)
     private var _textJustification: String = TextJustification.LEFT.value
 
+    @Ignore
+    override var justification: TextJustification by realmEnum(::_justification)
+    private var _justification: String = TextJustification.LEFT.value
+
     override fun toString(): String {
-        return "DisplaySettingsEntity(title=$title, subtitle=$subtitle, headers=$headers, description=$description, forcedAspectRatio=$forcedAspectRatio, thumbnailLandscapeUrl=$thumbnailLandscapeUrl, thumbnailPortraitUrl=$thumbnailPortraitUrl, thumbnailSquareUrl=$thumbnailSquareUrl, displayLimit=$displayLimit, displayLimitType=$displayLimitType, _displayFormat='$_displayFormat', _cardSize='$_cardSize', logoUrl=$logoUrl, logoText=$logoText, inlineBackgroundColor=$inlineBackgroundColor, inlineBackgroundImageUrl=$inlineBackgroundImageUrl, heroBackgroundImageUrl=$heroBackgroundImageUrl, heroBackgroundVideoHash=$heroBackgroundVideoHash, hiddenOnTv=$hiddenOnTv, fullBleed=$fullBleed, cardThemeId=$cardThemeId, showItemTitles=$showItemTitles, _textJustification='$_textJustification')"
+        return "DisplaySettingsEntity(title=$title, subtitle=$subtitle, headers=$headers, description=$description, forcedAspectRatio=$forcedAspectRatio, thumbnailLandscapeUrl=$thumbnailLandscapeUrl, thumbnailPortraitUrl=$thumbnailPortraitUrl, thumbnailSquareUrl=$thumbnailSquareUrl, displayLimit=$displayLimit, displayLimitType=$displayLimitType, _displayFormat='$_displayFormat', _cardSize='$_cardSize', logoUrl=$logoUrl, logoText=$logoText, titleIconUrl=$titleIconUrl, inlineBackgroundColor=$inlineBackgroundColor, inlineBackgroundImageUrl=$inlineBackgroundImageUrl, heroBackgroundImageUrl=$heroBackgroundImageUrl, heroBackgroundVideoHash=$heroBackgroundVideoHash, hiddenOnTv=$hiddenOnTv, fullBleed=$fullBleed, cardThemeId=$cardThemeId, showItemTitles=$showItemTitles, _textJustification='$_textJustification', _justification='$_justification')"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -82,6 +87,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         if (_cardSize != other._cardSize) return false
         if (logoUrl != other.logoUrl) return false
         if (logoText != other.logoText) return false
+        if (titleIconUrl != other.titleIconUrl) return false
         if (inlineBackgroundColor != other.inlineBackgroundColor) return false
         if (inlineBackgroundImageUrl != other.inlineBackgroundImageUrl) return false
         if (heroBackgroundImageUrl != other.heroBackgroundImageUrl) return false
@@ -91,6 +97,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         if (cardThemeId != other.cardThemeId) return false
         if (showItemTitles != other.showItemTitles) return false
         if (_textJustification != other._textJustification) return false
+        if (_justification != other._justification) return false
 
         return true
     }
@@ -110,6 +117,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         result = 31 * result + _cardSize.hashCode()
         result = 31 * result + (logoUrl?.hashCode() ?: 0)
         result = 31 * result + (logoText?.hashCode() ?: 0)
+        result = 31 * result + (titleIconUrl?.hashCode() ?: 0)
         result = 31 * result + (inlineBackgroundColor?.hashCode() ?: 0)
         result = 31 * result + (inlineBackgroundImageUrl?.hashCode() ?: 0)
         result = 31 * result + (heroBackgroundImageUrl?.hashCode() ?: 0)
@@ -119,6 +127,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         result = 31 * result + (cardThemeId?.hashCode() ?: 0)
         result = 31 * result + (showItemTitles?.hashCode() ?: 0)
         result = 31 * result + _textJustification.hashCode()
+        result = 31 * result + _justification.hashCode()
         return result
     }
 

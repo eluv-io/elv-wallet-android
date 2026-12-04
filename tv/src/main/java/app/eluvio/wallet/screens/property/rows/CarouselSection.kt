@@ -63,8 +63,10 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import app.eluvio.wallet.data.FabricUrl
 import app.eluvio.wallet.data.entities.v2.CardSize
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
+import app.eluvio.wallet.data.entities.v2.TextJustification
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
 import app.eluvio.wallet.navigation.LocalNavigator
 import app.eluvio.wallet.navigation.NavigationEvent
@@ -149,7 +151,7 @@ private fun CarouselSectionContent(
         val isFirstItemFullBleed = item.items.firstOrNull()
             ?.cast<CarouselItem.BannerWrapper>()
             ?.fullBleed == true
-        val topPadding = if (isFirstItemFullBleed) 0.dp else (preferredTopPadding + 16.dp)
+        val topPadding = if (isFirstItemFullBleed) 0.dp else (preferredTopPadding + 40.dp)
         Row(modifier = Modifier.padding(top = topPadding)) {
             // We want to align the logo with the cards row, but they are in separate containers,
             // so we need to measure the row and use that to set the padding on the logo.
@@ -195,7 +197,9 @@ private fun CarouselSectionContent(
                         title,
                         subtitle,
                         item.viewAllNavigationEvent,
-                        startPadding
+                        startPadding,
+                        display.sectionAlignment,
+                        display.titleIconUrl,
                     )
                 }
                 val hasFilterRow = filter != null
@@ -248,6 +252,7 @@ private fun CarouselSectionContent(
                         startPadding,
                         display.cardSize,
                         titleAlign = display.cardTitleAlign,
+                        alignment = display.sectionAlignment,
                         gridColumns = gridColumns,
                         firstItemFocusRequester = firstItemFocusRequester,
                         modifier = exitFocusModifier
@@ -268,6 +273,7 @@ private fun SectionItems(
     startPadding: Dp,
     cardSize: CardSize,
     titleAlign: TextAlign?,
+    alignment: Alignment.Horizontal,
     gridColumns: Int? = null,
     firstItemFocusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier
@@ -278,6 +284,7 @@ private fun SectionItems(
             startPadding,
             cardSize,
             titleAlign,
+            alignment,
             columns = gridColumns,
             firstItemFocusRequester = firstItemFocusRequester,
             modifier = modifier
@@ -290,6 +297,7 @@ private fun SectionItems(
             startPadding,
             cardSize,
             titleAlign,
+            alignment,
             firstItemFocusRequester = firstItemFocusRequester,
             modifier = modifier
         )
@@ -301,6 +309,7 @@ private fun SectionItems(
             startPadding,
             cardSize,
             titleAlign,
+            alignment,
             maxItemsInEachRow = 1,
             firstItemFocusRequester = firstItemFocusRequester,
             modifier = modifier
@@ -313,6 +322,7 @@ private fun SectionItems(
             startPadding,
             cardSize,
             titleAlign,
+            alignment,
             firstItemFocusRequester = firstItemFocusRequester,
             modifier = modifier
         )
@@ -386,21 +396,33 @@ private fun ColumnScope.TitleRow(
     title: String?,
     subtitle: String?,
     viewAllNavigationEvent: NavigationEvent?,
-    startPadding: Dp
+    startPadding: Dp,
+    alignment: Alignment.Horizontal,
+    titleIconUrl: FabricUrl?,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
+        // Only separates the title from View All, so it doesn't push a lone View All in.
+        horizontalArrangement = Arrangement.spacedBy(16.dp, alignment),
         modifier = Modifier
+            .fillMaxWidth()
             .height(IntrinsicSize.Max)
             .padding(start = startPadding, end = Overscan.horizontalPadding)
     ) {
         title?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.body_32,
-            )
-            // Only separates the title from View All, so it would push a lone View All in.
-            Spacer(modifier = Modifier.width(16.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                // Like web, the icon only shows next to a title.
+                titleIconUrl?.let { url ->
+                    AsyncImage(model = url, contentDescription = null, modifier = Modifier.height(24.dp))
+                }
+                Text(
+                    it,
+                    style = MaterialTheme.typography.body_32,
+                )
+            }
         }
 
         viewAllNavigationEvent?.let {
@@ -415,6 +437,7 @@ private fun ColumnScope.TitleRow(
             fontWeight = FontWeight.Light,
             modifier = Modifier
                 .padding(start = startPadding, end = Overscan.horizontalPadding, top = 4.dp)
+                .align(alignment)
         )
     }
 }
@@ -461,6 +484,7 @@ private fun ItemGrid(
     startPadding: Dp,
     cardSize: CardSize,
     titleAlign: TextAlign?,
+    alignment: Alignment.Horizontal,
     modifier: Modifier = Modifier,
     maxItemsInEachRow: Int = Int.MAX_VALUE,
     /** A fixed column count, with the cards sized to fill the width instead of by [cardSize]. */
@@ -486,7 +510,7 @@ private fun ItemGrid(
     }
     // TODO: make lazy
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing),
+        horizontalArrangement = Arrangement.spacedBy(horizontalSpacing, alignment),
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         maxItemsInEachRow = columns ?: maxItemsInEachRow,
         modifier = modifier
@@ -528,6 +552,7 @@ private fun ItemRow(
     startPadding: Dp,
     cardSize: CardSize,
     titleAlign: TextAlign?,
+    alignment: Alignment.Horizontal,
     firstItemFocusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier
 ) {
@@ -540,11 +565,16 @@ private fun ItemRow(
     val restoreFocusRequester = remember { FocusRequester() }
     LazyRow(
         state = scrollState,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        // Cards that fit on screen follow the section's justification, like web. A row that
+        // doesn't fit scrolls from the start either way.
+        horizontalArrangement = Arrangement.spacedBy(20.dp, alignment),
         contentPadding = PaddingValues(start = startPadding, end = Overscan.horizontalPadding),
         // Lazy lists are focus groups already, so onEnter applies. If the card isn't composed,
         // the entry proceeds as usual.
-        modifier = modifier.focusProperties { onEnter = { restoreFocusRequester.requestFocus() } }
+        modifier = modifier
+            // Otherwise a row that fits on screen wraps its cards, leaving nothing to align in.
+            .fillMaxWidth()
+            .focusProperties { onEnter = { restoreFocusRequester.requestFocus() } }
     ) {
         itemsIndexed(items) { index, item ->
             CarouselItemCard(
@@ -563,3 +593,11 @@ private fun ItemRow(
         }
     }
 }
+
+/** How the section itself aligns its title row and cards. */
+private val DisplaySettings.sectionAlignment: Alignment.Horizontal
+    get() = when (justification) {
+        TextJustification.LEFT -> Alignment.Start
+        TextJustification.CENTER -> Alignment.CenterHorizontally
+        TextJustification.RIGHT -> Alignment.End
+    }

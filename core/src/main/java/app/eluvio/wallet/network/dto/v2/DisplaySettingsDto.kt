@@ -26,6 +26,9 @@ interface DisplaySettingsDto {
 
     val logo: AssetLinkDto?
     val logo_text: String?
+
+    /** Shows next to the section's title. Only Sections define this. */
+    val title_icon: AssetLinkDto?
     val inline_background_color: String?
     val inline_background_image: AssetLinkDto?
 
@@ -52,4 +55,7 @@ interface DisplaySettingsDto {
      * rather than the text inside it. Only Sections define this.
      */
     val text_justification: String?
+
+    /** How the section itself aligns: "left"/"center"/"right". Only Sections define this. */
+    val justification: String?
 }

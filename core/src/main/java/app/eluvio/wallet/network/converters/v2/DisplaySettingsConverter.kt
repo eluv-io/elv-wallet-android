@@ -32,6 +32,7 @@ fun DisplaySettingsDto.toEntity(baseUrl: String): DisplaySettingsEntity {
         cardSize = CardSize.from(dto.card_size)
         logoUrl = dto.logo?.toUrl(baseUrl)
         logoText = dto.logo_text?.ifEmpty { null }
+        titleIconUrl = dto.title_icon?.toUrl(baseUrl)
         inlineBackgroundColor = dto.inline_background_color?.ifEmpty { null }
         inlineBackgroundImageUrl = dto.inline_background_image?.toUrl(baseUrl)
         heroBackgroundImageUrl = dto.background_image?.toUrl(baseUrl)
@@ -41,5 +42,6 @@ fun DisplaySettingsDto.toEntity(baseUrl: String): DisplaySettingsEntity {
         cardThemeId = dto.card_theme_id?.ifEmpty { null }
         showItemTitles = dto.content_display_text?.ifEmpty { null }?.let { it != NO_TEXT }
         textJustification = TextJustification.from(dto.text_justification)
+        justification = TextJustification.from(dto.justification)
     }
 }

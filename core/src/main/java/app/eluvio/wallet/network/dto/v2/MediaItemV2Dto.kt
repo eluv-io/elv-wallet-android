@@ -74,7 +74,9 @@ data class MediaItemV2Dto(
     override val card_theme_id: String? = null,
     // Only Sections decide which texts their items show, and how they're aligned.
     override val content_display_text: String? = null,
-    override val text_justification: String? = null
+    override val text_justification: String? = null,
+    override val justification: String? = null,
+    override val title_icon: AssetLinkDto? = null
 ) : DisplaySettingsDto
 
 @JsonClass(generateAdapter = true)

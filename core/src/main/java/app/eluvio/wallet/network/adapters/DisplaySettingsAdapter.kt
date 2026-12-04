@@ -51,5 +51,7 @@ data class DisplaySettingsDtoImpl(
     override val full_bleed: Boolean?,
     override val card_theme_id: String?,
     override val content_display_text: String?,
-    override val text_justification: String?
+    override val text_justification: String?,
+    override val justification: String?,
+    override val title_icon: AssetLinkDto?
 ) : DisplaySettingsDto

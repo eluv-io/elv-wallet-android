@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
  */
 object Overscan {
 
-    val horizontalPadding = 48.dp
+    val horizontalPadding = 45.dp
     val verticalPadding = 27.dp
 
     fun defaultPadding(

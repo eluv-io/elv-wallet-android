@@ -383,7 +383,7 @@ private fun TopActionRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp, alignment = Alignment.End),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 37.dp, end = 47.dp)
+            .padding(top = 41.dp, end = 41.dp)
             .zIndex(100f) // float above everything else
             .offset { IntOffset(0, -offset) }
             .focusProperties {
@@ -553,7 +553,7 @@ private fun ActionButton(
         shape = ClickableSurfaceDefaults.shape(CircleShape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.2f),
         glow = ClickableSurfaceDefaults.glow(focusedGlow = ToolbarButtonFocusedGlow),
-        modifier = modifier.size(34.dp),
+        modifier = modifier.size(35.dp),
     ) {
         Icon(
             imageVector = icon,

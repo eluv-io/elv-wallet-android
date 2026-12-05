@@ -165,10 +165,10 @@ fun GridRowCards(
 }
 
 /** Space between cards in a row of a section's grid. */
-internal val GridCardSpacing = 20.dp
+internal val GridCardSpacing = 17.dp
 
 /** Space between rows of a section's grid. */
-internal val GridRowSpacing = 16.dp
+internal val GridRowSpacing = 49.dp
 
 /**
  * A section's grid, built all at once, for where it can't be split into the page's lazy list.

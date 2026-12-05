@@ -139,7 +139,7 @@ fun CarouselItemCard(
                 playbackProgress = carouselItem.playbackProgress,
             )
             if (titleAlign != null) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(5.dp))
                 val title = carouselItem.displayOverrides?.title ?: entity.name
                 // Focus draws the card's own title over the image, making this copy a duplicate.
                 // Circular cards don't react to focus, and disabled ones show an error instead of

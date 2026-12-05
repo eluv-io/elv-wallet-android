@@ -221,7 +221,7 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
                 }
             }
     ) {
-        sections(state.sections, firstItemPadding = 50.dp, firstItemFocusRequester, grids)
+        sections(state.sections, firstItemPadding = 48.dp, firstItemFocusRequester, grids)
     }
 }
 
@@ -270,8 +270,7 @@ fun LazyListScope.sections(
     val firstFocusableSectionIndex = sections.indexOfFirst { it.hasFocusableItems() }
     sections.forEachIndexed { index, section ->
         val preferredTopPadding = if (index == 0) firstItemPadding else 0.dp
-        // The hero ends with padding of its own, so a section right below it needs less.
-        val spacingAbove = if (sections.getOrNull(index - 1)?.isHero() == true) 20.dp else 40.dp
+        val spacingAbove = spacingBelow(sections.getOrNull(index - 1))
         val sectionFirstItemFocusRequester =
             firstItemFocusRequester.takeIf { index == firstFocusableSectionIndex }
         if (grids != null && section is DynamicPageLayoutState.Section.Carousel && section.isGrid()) {
@@ -318,10 +317,16 @@ fun LazyListScope.sections(
     }
 }
 
-private fun DynamicPageLayoutState.Section.isHero() =
-    this is DynamicPageLayoutState.Section.Title ||
-        this is DynamicPageLayoutState.Section.Description ||
-        this is DynamicPageLayoutState.Section.HeroActions
+/**
+ * Space above a carousel or grid that comes after [previous]. The hero's parts end with padding of
+ * their own, so a section right below one needs less: these match the gaps tvOS leaves.
+ */
+private fun spacingBelow(previous: DynamicPageLayoutState.Section?): Dp = when (previous) {
+    is DynamicPageLayoutState.Section.Title,
+    is DynamicPageLayoutState.Section.Description -> 0.dp
+    is DynamicPageLayoutState.Section.HeroActions -> 20.dp
+    else -> 40.dp
+}
 
 /** Mirrors the sections that render something focusable (see [CarouselSection]'s early return). */
 private fun DynamicPageLayoutState.Section.hasFocusableItems(): Boolean = when (this) {

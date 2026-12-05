@@ -23,7 +23,7 @@ fun BannerSection(
             .padding(
                 start = Overscan.horizontalPadding,
                 end = Overscan.horizontalPadding,
-                bottom = 40.dp
+                bottom = 29.dp
             )
             // Matches tvOS, which pins the hero logo to a fixed height (180pt) and lets the width
             // follow the aspect ratio. Unlike tvOS, we also cap the width, so that very wide logos

@@ -70,23 +70,31 @@ interface DisplaySettings {
  * Returns the best thumbnail path and aspect ratio, based on the forced aspect ratio.
  */
 val DisplaySettings.thumbnailUrlAndRatio: Pair<String, Float>?
-    get() {
-        // First available, if no forced aspect ratio
-        val default = thumbnailSquareUrl?.url?.let { it to AspectRatio.SQUARE }
-            ?: thumbnailLandscapeUrl?.url?.let { it to AspectRatio.WIDE }
-            ?: thumbnailPortraitUrl?.url?.let { it to AspectRatio.POSTER }
-        return forcedAspectRatio?.let { ratio ->
-            // If aspect ratio is defined, prefer the corresponding thumbnail, but force aspect
-            // ratio regardless of whether a matching thumbnail exists or not.
-            val matchingUrl = when (ratio) {
-                AspectRatio.SQUARE -> thumbnailSquareUrl?.url
-                AspectRatio.POSTER -> thumbnailPortraitUrl?.url
-                AspectRatio.WIDE -> thumbnailLandscapeUrl?.url
-                else -> null
-            }
-            (matchingUrl ?: default?.first)?.let { it to ratio }
-        } ?: default
-    }
+    get() = thumbnailUrlAndRatio(isVideo = false)
+
+/**
+ * Returns the best thumbnail path and aspect ratio, based on the forced aspect ratio. Without one,
+ * like web (MediaItemImageUrl in elv-media-wallet), a video's card prefers its landscape thumbnail
+ * and anything else's its square one.
+ */
+fun DisplaySettings.thumbnailUrlAndRatio(isVideo: Boolean): Pair<String, Float>? {
+    val square = thumbnailSquareUrl?.url?.let { it to AspectRatio.SQUARE }
+    val landscape = thumbnailLandscapeUrl?.url?.let { it to AspectRatio.WIDE }
+    // First available, if no forced aspect ratio
+    val default = (if (isVideo) landscape ?: square else square ?: landscape)
+        ?: thumbnailPortraitUrl?.url?.let { it to AspectRatio.POSTER }
+    return forcedAspectRatio?.let { ratio ->
+        // If aspect ratio is defined, prefer the corresponding thumbnail, but force aspect
+        // ratio regardless of whether a matching thumbnail exists or not.
+        val matchingUrl = when (ratio) {
+            AspectRatio.SQUARE -> thumbnailSquareUrl?.url
+            AspectRatio.POSTER -> thumbnailPortraitUrl?.url
+            AspectRatio.WIDE -> thumbnailLandscapeUrl?.url
+            else -> null
+        }
+        (matchingUrl ?: default?.first)?.let { it to ratio }
+    } ?: default
+}
 
 // Basic implementation of DisplaySettings, to be used for on-the-fly, un-persisted settings.
 data class SimpleDisplaySettings(

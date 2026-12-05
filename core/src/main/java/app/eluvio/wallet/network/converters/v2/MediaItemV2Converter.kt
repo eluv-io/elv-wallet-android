@@ -6,6 +6,7 @@ import app.eluvio.wallet.data.entities.FabricUrlEntity
 import app.eluvio.wallet.data.entities.GalleryItemEntity
 import app.eluvio.wallet.data.entities.LiveVideoInfoEntity
 import app.eluvio.wallet.data.entities.MediaEntity
+import app.eluvio.wallet.data.entities.isVideo
 import app.eluvio.wallet.data.entities.v2.display.thumbnailUrlAndRatio
 import app.eluvio.wallet.data.entities.v2.permissions.PermissionSettingsEntity
 import app.eluvio.wallet.data.entities.v2.search.FilterAttributeEntity
@@ -35,7 +36,7 @@ fun MediaItemV2Dto.toEntity(baseUrl: String, parentPrefix: String = ""): MediaEn
         mediaFile = imageFile?.path ?: ""
         imageAspectRatio = aspectRatio
         mediaType = dto.mediaType ?: dto.type
-        image = display.thumbnailUrlAndRatio?.first ?: ""
+        image = display.thumbnailUrlAndRatio(isVideo)?.first ?: ""
         imageHash = dto.imageHash
         playableHash = dto.mediaLink?.hashContainer?.get("source")?.toString()
         mediaLinks = dto.mediaLink?.toPathMap().toRealmDictionaryOrEmpty()

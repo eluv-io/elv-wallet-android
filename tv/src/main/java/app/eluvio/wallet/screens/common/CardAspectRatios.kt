@@ -11,8 +11,8 @@ import app.eluvio.wallet.data.entities.v2.display.thumbnailUrlAndRatio
  */
 
 /** [MediaItemCard]: the thumbnail's aspect ratio, or square when there's no thumbnail. */
-fun DisplaySettings.mediaCardAspectRatio(): Float =
-    thumbnailUrlAndRatio?.second ?: AspectRatio.SQUARE
+fun DisplaySettings.mediaCardAspectRatio(isVideo: Boolean): Float =
+    thumbnailUrlAndRatio(isVideo)?.second ?: AspectRatio.SQUARE
 
 /** Page link, external link, item purchase and search page link cards: wide when unset. */
 fun DisplaySettings?.linkCardAspectRatio(): Float =

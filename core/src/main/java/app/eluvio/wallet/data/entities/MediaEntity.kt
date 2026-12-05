@@ -313,3 +313,7 @@ private fun MediaEntity.defaultDisplaySettings(): DisplaySettings {
         else -> base
     }
 }
+
+/** Whether this is a video, which, like on web, decides which thumbnail its card prefers. */
+val MediaEntity.isVideo: Boolean
+    get() = mediaType == MediaEntity.MEDIA_TYPE_VIDEO

@@ -26,6 +26,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.eluvio.wallet.data.AspectRatio
 import app.eluvio.wallet.data.entities.MediaEntity
+import app.eluvio.wallet.data.entities.isVideo
 import app.eluvio.wallet.data.entities.v2.CardSize
 import app.eluvio.wallet.data.entities.v2.display.thumbnailUrlAndRatio
 import app.eluvio.wallet.data.entities.v2.display.withOverrides
@@ -75,14 +76,15 @@ fun CardSize.cardHeight(aspectRatio: Float?): Dp = when {
 val CarouselItem.aspectRatio: Float?
     get() = when (this) {
         is CarouselItem.Media -> entity.requireDisplaySettings().withOverrides(displayOverrides)
-        is CarouselItem.ExternalLink -> displaySettings
-        is CarouselItem.ItemPurchase -> displaySettings
-        is CarouselItem.PageLink -> displaySettings
-        is CarouselItem.SearchPageLink -> displaySettings
+            .thumbnailUrlAndRatio(entity.isVideo)
+        is CarouselItem.ExternalLink -> displaySettings?.thumbnailUrlAndRatio
+        is CarouselItem.ItemPurchase -> displaySettings?.thumbnailUrlAndRatio
+        is CarouselItem.PageLink -> displaySettings?.thumbnailUrlAndRatio
+        is CarouselItem.SearchPageLink -> displaySettings?.thumbnailUrlAndRatio
         is CarouselItem.RedeemableOffer,
         is CarouselItem.VisualOnly,
         is CarouselItem.BannerWrapper -> null
-    }?.thumbnailUrlAndRatio?.second
+    }?.second
 
 /**
  * The aspect ratio this item's card is drawn at, from the same functions the cards use. A card is
@@ -91,7 +93,8 @@ val CarouselItem.aspectRatio: Float?
 val CarouselItem.cardAspectRatio: Float
     get() = when (this) {
         is CarouselItem.Media ->
-            entity.requireDisplaySettings().withOverrides(displayOverrides).mediaCardAspectRatio()
+            entity.requireDisplaySettings().withOverrides(displayOverrides)
+                .mediaCardAspectRatio(entity.isVideo)
         is CarouselItem.RedeemableOffer -> OFFER_CARD_ASPECT_RATIO
         is CarouselItem.ExternalLink -> displaySettings.linkCardAspectRatio()
         is CarouselItem.ItemPurchase -> displaySettings.linkCardAspectRatio()

@@ -49,6 +49,7 @@ import app.eluvio.wallet.data.AspectRatio
 import app.eluvio.wallet.data.entities.LiveVideoInfoEntity
 import app.eluvio.wallet.data.entities.MediaEntity
 import app.eluvio.wallet.data.entities.getEventStartDateTimeString
+import app.eluvio.wallet.data.entities.isVideo
 import app.eluvio.wallet.data.entities.timeUntilStateChange
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettingsEntity
@@ -95,8 +96,8 @@ fun MediaItemCard(
 ) {
     val liveVideoState by rememberLiveVideoState(media.liveVideoInfo)
     val displaySettings = media.requireDisplaySettings().withOverrides(displayOverrides)
-    val imageUrl = displaySettings.thumbnailUrlAndRatio?.first ?: ""
-    val aspectRatio = displaySettings.mediaCardAspectRatio()
+    val imageUrl = displaySettings.thumbnailUrlAndRatio(media.isVideo)?.first ?: ""
+    val aspectRatio = displaySettings.mediaCardAspectRatio(media.isVideo)
     // Circular cards don't react to focus at all: no dim, and the same overlay either way.
     val circular = LocalCardTheme.current.isCircular(aspectRatio)
     if (forceDisabled || media.isDisabled) {

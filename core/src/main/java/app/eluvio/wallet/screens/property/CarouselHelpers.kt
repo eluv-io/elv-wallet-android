@@ -1,6 +1,7 @@
 package app.eluvio.wallet.screens.property
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import app.eluvio.wallet.data.entities.MediaEntity
@@ -21,6 +22,7 @@ import app.eluvio.wallet.screens.property.DynamicPageLayoutState.HeroAction
 import app.eluvio.wallet.screens.qrdialogs.generic.FullscreenQRDialogNavArgs
 import app.eluvio.wallet.data.GridContentOverride
 import app.eluvio.wallet.util.logging.Log
+import app.eluvio.wallet.util.toBoldItalicAnnotated
 import app.eluvio.wallet.util.toHtmlAnnotated
 import kotlinx.collections.immutable.toImmutableList
 import app.eluvio.wallet.screens.property.mediagrid.MediaGridNavArgs
@@ -175,6 +177,14 @@ private fun MediaPageSectionEntity.toCarouselSection(
     )
 }
 
+/**
+ * The rich text description where it has any text, like web, otherwise the plain one. Either can
+ * be missing, empty, or (rich text) only empty paragraphs.
+ */
+private fun DisplaySettings.heroDescription(): AnnotatedString? =
+    descriptionRichText?.toBoldItalicAnnotated()?.takeIf { it.isNotBlank() }
+        ?: description?.takeIf { it.isNotBlank() }?.toHtmlAnnotated()
+
 private fun MediaPageSectionEntity.toHeroSections(
     parentPermissionContext: PermissionContext,
     heroActionMedia: Map<String, MediaEntity>,
@@ -192,10 +202,10 @@ private fun MediaPageSectionEntity.toHeroSections(
                     text = it.toHtmlAnnotated()
                 )
             },
-            item.displaySettings?.description?.ifEmpty { null }?.let {
+            item.displaySettings?.heroDescription()?.let {
                 DynamicPageLayoutState.Section.Description(
                     sectionId = "$sectionIdPrefix-description",
-                    text = it.toHtmlAnnotated()
+                    text = it
                 )
             },
             item.actions

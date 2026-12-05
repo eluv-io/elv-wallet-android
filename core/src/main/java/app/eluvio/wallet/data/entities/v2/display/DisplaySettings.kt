@@ -15,6 +15,8 @@ interface DisplaySettings {
     val subtitle: String?
     val headers: List<String>
     val description: String?
+    /** HTML. Takes the place of [description] where set. */
+    val descriptionRichText: String?
 
     val forcedAspectRatio: Float?
     val thumbnailLandscapeUrl: FabricUrl?
@@ -92,6 +94,7 @@ data class SimpleDisplaySettings(
     override val subtitle: String? = null,
     override val headers: List<String> = emptyList(),
     override val description: String? = null,
+    override val descriptionRichText: String? = null,
     override val forcedAspectRatio: Float? = null,
     override val thumbnailLandscapeUrl: FabricUrl? = null,
     override val thumbnailPortraitUrl: FabricUrl? = null,
@@ -121,6 +124,7 @@ data class SimpleDisplaySettings(
                 subtitle = other?.subtitle,
                 headers = other?.headers ?: emptyList(),
                 description = other?.description,
+                descriptionRichText = other?.descriptionRichText,
                 forcedAspectRatio = forcedAspectRatio ?: other?.forcedAspectRatio,
                 thumbnailLandscapeUrl = other?.thumbnailLandscapeUrl,
                 thumbnailPortraitUrl = other?.thumbnailPortraitUrl,
@@ -156,6 +160,8 @@ fun DisplaySettings.withOverrides(overrides: DisplaySettings?): DisplaySettings 
         subtitle = overrides.subtitle?.ifEmpty { null } ?: default.subtitle,
         headers = overrides.headers.ifEmpty { default.headers },
         description = overrides.description?.ifEmpty { null } ?: default.description,
+        descriptionRichText = overrides.descriptionRichText?.ifEmpty { null }
+            ?: default.descriptionRichText,
         forcedAspectRatio = overrides.forcedAspectRatio ?: default.forcedAspectRatio,
         thumbnailLandscapeUrl = overrides.thumbnailLandscapeUrl ?: default.thumbnailLandscapeUrl,
         thumbnailPortraitUrl = overrides.thumbnailPortraitUrl ?: default.thumbnailPortraitUrl,

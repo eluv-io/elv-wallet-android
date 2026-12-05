@@ -21,6 +21,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
     override var subtitle: String? = null
     override var headers = realmListOf<String>()
     override var description: String? = null
+    override var descriptionRichText: String? = null
 
     override var forcedAspectRatio: Float? = null
     override var thumbnailLandscapeUrl: FabricUrlEntity? = null
@@ -64,7 +65,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
     private var _justification: String = TextJustification.LEFT.value
 
     override fun toString(): String {
-        return "DisplaySettingsEntity(title=$title, subtitle=$subtitle, headers=$headers, description=$description, forcedAspectRatio=$forcedAspectRatio, thumbnailLandscapeUrl=$thumbnailLandscapeUrl, thumbnailPortraitUrl=$thumbnailPortraitUrl, thumbnailSquareUrl=$thumbnailSquareUrl, displayLimit=$displayLimit, displayLimitType=$displayLimitType, _displayFormat='$_displayFormat', _cardSize='$_cardSize', logoUrl=$logoUrl, logoText=$logoText, titleIconUrl=$titleIconUrl, inlineBackgroundColor=$inlineBackgroundColor, inlineBackgroundImageUrl=$inlineBackgroundImageUrl, heroBackgroundImageUrl=$heroBackgroundImageUrl, heroBackgroundVideoHash=$heroBackgroundVideoHash, hiddenOnTv=$hiddenOnTv, fullBleed=$fullBleed, cardThemeId=$cardThemeId, showItemTitles=$showItemTitles, _textJustification='$_textJustification', _justification='$_justification')"
+        return "DisplaySettingsEntity(title=$title, subtitle=$subtitle, headers=$headers, description=$description, descriptionRichText=$descriptionRichText, forcedAspectRatio=$forcedAspectRatio, thumbnailLandscapeUrl=$thumbnailLandscapeUrl, thumbnailPortraitUrl=$thumbnailPortraitUrl, thumbnailSquareUrl=$thumbnailSquareUrl, displayLimit=$displayLimit, displayLimitType=$displayLimitType, _displayFormat='$_displayFormat', _cardSize='$_cardSize', logoUrl=$logoUrl, logoText=$logoText, titleIconUrl=$titleIconUrl, inlineBackgroundColor=$inlineBackgroundColor, inlineBackgroundImageUrl=$inlineBackgroundImageUrl, heroBackgroundImageUrl=$heroBackgroundImageUrl, heroBackgroundVideoHash=$heroBackgroundVideoHash, hiddenOnTv=$hiddenOnTv, fullBleed=$fullBleed, cardThemeId=$cardThemeId, showItemTitles=$showItemTitles, _textJustification='$_textJustification', _justification='$_justification')"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -77,6 +78,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         if (subtitle != other.subtitle) return false
         if (headers != other.headers) return false
         if (description != other.description) return false
+        if (descriptionRichText != other.descriptionRichText) return false
         if (forcedAspectRatio != other.forcedAspectRatio) return false
         if (thumbnailLandscapeUrl != other.thumbnailLandscapeUrl) return false
         if (thumbnailPortraitUrl != other.thumbnailPortraitUrl) return false
@@ -107,6 +109,7 @@ class DisplaySettingsEntity : EmbeddedRealmObject, DisplaySettings {
         result = 31 * result + (subtitle?.hashCode() ?: 0)
         result = 31 * result + headers.hashCode()
         result = 31 * result + (description?.hashCode() ?: 0)
+        result = 31 * result + (descriptionRichText?.hashCode() ?: 0)
         result = 31 * result + (forcedAspectRatio?.hashCode() ?: 0)
         result = 31 * result + (thumbnailLandscapeUrl?.hashCode() ?: 0)
         result = 31 * result + (thumbnailPortraitUrl?.hashCode() ?: 0)

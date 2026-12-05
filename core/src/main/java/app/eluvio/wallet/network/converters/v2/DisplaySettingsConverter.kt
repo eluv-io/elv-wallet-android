@@ -18,6 +18,7 @@ fun DisplaySettingsDto.toEntity(baseUrl: String): DisplaySettingsEntity {
         subtitle = dto.subtitle?.ifEmpty { null }
         headers = dto.headers.toRealmListOrEmpty()
         description = dto.description?.ifEmpty { null }
+        descriptionRichText = dto.description_rich_text?.ifEmpty { null }
         forcedAspectRatio = AspectRatio.parse(dto.aspect_ratio)
         thumbnailLandscapeUrl = dto.thumbnail_image_landscape?.toUrl(baseUrl)
         thumbnailPortraitUrl = dto.thumbnail_image_portrait?.toUrl(baseUrl)

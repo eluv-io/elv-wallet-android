@@ -54,6 +54,7 @@ data class MediaItemV2Dto(
     override val subtitle: String?,
     override val headers: List<String>?,
     override val description: String?,
+    override val description_rich_text: String? = null,
     override val aspect_ratio: String?,
     override val thumbnail_image_landscape: AssetLinkDto?,
     override val thumbnail_image_portrait: AssetLinkDto?,

@@ -9,6 +9,8 @@ interface DisplaySettingsDto {
     val subtitle: String?
     val headers: List<String>?
     val description: String?
+    /** HTML. Takes the place of [description] where set. */
+    val description_rich_text: String?
     val aspect_ratio: String?
     val thumbnail_image_landscape: AssetLinkDto?
     val thumbnail_image_portrait: AssetLinkDto?

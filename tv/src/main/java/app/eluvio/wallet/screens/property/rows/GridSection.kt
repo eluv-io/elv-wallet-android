@@ -116,6 +116,8 @@ fun LazyListScope.gridSection(
     key: String,
     section: DynamicPageLayoutState.Section.Carousel,
     preferredTopPadding: Dp,
+    /** Space above the section's title, on top of [preferredTopPadding]. */
+    spacingAbove: Dp,
     grids: SectionGridsState,
     firstItemFocusRequester: FocusRequester?,
 ) {
@@ -150,7 +152,7 @@ fun LazyListScope.gridSection(
     // If the first item is a full-bleed banner, we want to remove the top padding.
     val isFirstItemFullBleed =
         section.items.firstOrNull()?.cast<CarouselItem.BannerWrapper>()?.fullBleed == true
-    val topPadding = if (isFirstItemFullBleed) 0.dp else (preferredTopPadding + 40.dp)
+    val topPadding = if (isFirstItemFullBleed) 0.dp else (preferredTopPadding + spacingAbove)
 
     item(key = "$key:header", contentType = "grid_header") {
         GridPart(section, grids, key, index = 0) {

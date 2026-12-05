@@ -104,6 +104,8 @@ fun CarouselSection(
     /** The list can suggest padding, but carousel might decide to not use it
      * if the first element is a full-bleed banner. */
     preferredTopPadding: Dp,
+    /** Space above the section's title, on top of [preferredTopPadding]. */
+    spacingAbove: Dp = 40.dp,
     /**
      * Lays the items out as a grid of this many columns, whatever the section's display format,
      * with the cards sized to fill the width.
@@ -120,7 +122,7 @@ fun CarouselSection(
         CarouselSectionContent(
             item,
             display,
-            preferredTopPadding,
+            preferredTopPadding + spacingAbove,
             gridColumns,
             firstItemFocusRequester
         )
@@ -132,6 +134,7 @@ fun CarouselSection(
 private fun CarouselSectionContent(
     item: DynamicPageLayoutState.Section.Carousel,
     display: DisplaySettings,
+    /** Includes the space above the section. */
     preferredTopPadding: Dp,
     gridColumns: Int?,
     firstItemFocusRequester: FocusRequester?,
@@ -157,7 +160,7 @@ private fun CarouselSectionContent(
         val isFirstItemFullBleed = item.items.firstOrNull()
             ?.cast<CarouselItem.BannerWrapper>()
             ?.fullBleed == true
-        val topPadding = if (isFirstItemFullBleed) 0.dp else (preferredTopPadding + 40.dp)
+        val topPadding = if (isFirstItemFullBleed) 0.dp else preferredTopPadding
         Row(modifier = Modifier.padding(top = topPadding)) {
             // We want to align the logo with the cards row, but they are in separate containers,
             // so we need to measure the row and use that to set the padding on the logo.

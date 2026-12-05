@@ -270,6 +270,8 @@ fun LazyListScope.sections(
     val firstFocusableSectionIndex = sections.indexOfFirst { it.hasFocusableItems() }
     sections.forEachIndexed { index, section ->
         val preferredTopPadding = if (index == 0) firstItemPadding else 0.dp
+        // The hero ends with padding of its own, so a section right below it needs less.
+        val spacingAbove = if (sections.getOrNull(index - 1)?.isHero() == true) 20.dp else 40.dp
         val sectionFirstItemFocusRequester =
             firstItemFocusRequester.takeIf { index == firstFocusableSectionIndex }
         if (grids != null && section is DynamicPageLayoutState.Section.Carousel && section.isGrid()) {
@@ -277,6 +279,7 @@ fun LazyListScope.sections(
                 key = "grid:$index",
                 section,
                 preferredTopPadding,
+                spacingAbove,
                 grids,
                 sectionFirstItemFocusRequester,
             )
@@ -292,6 +295,7 @@ fun LazyListScope.sections(
                 is DynamicPageLayoutState.Section.Carousel -> CarouselSection(
                     item = section,
                     preferredTopPadding,
+                    spacingAbove,
                     firstItemFocusRequester = sectionFirstItemFocusRequester,
                 )
 
@@ -313,6 +317,11 @@ fun LazyListScope.sections(
         }
     }
 }
+
+private fun DynamicPageLayoutState.Section.isHero() =
+    this is DynamicPageLayoutState.Section.Title ||
+        this is DynamicPageLayoutState.Section.Description ||
+        this is DynamicPageLayoutState.Section.HeroActions
 
 /** Mirrors the sections that render something focusable (see [CarouselSection]'s early return). */
 private fun DynamicPageLayoutState.Section.hasFocusableItems(): Boolean = when (this) {

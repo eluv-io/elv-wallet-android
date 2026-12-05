@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -48,6 +49,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInParent
@@ -88,6 +90,10 @@ import app.eluvio.wallet.util.compose.fromHex
 import app.eluvio.wallet.util.compose.thenIf
 import app.eluvio.wallet.util.compose.thenIfNotNull
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.size.Dimension
+import coil3.size.Size
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -418,9 +424,7 @@ internal fun ColumnScope.TitleRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // Like web, the icon only shows next to a title.
-                titleIconUrl?.let { url ->
-                    AsyncImage(model = url, contentDescription = null, modifier = Modifier.height(24.dp))
-                }
+                titleIconUrl?.let { TitleIcon(it) }
                 Text(
                     it,
                     style = MaterialTheme.typography.body_32,
@@ -444,6 +448,36 @@ internal fun ColumnScope.TitleRow(
         )
     }
 }
+
+/**
+ * Like web, as tall as the title and as wide as the image's own shape makes it. Until the image
+ * loads, it takes no width: an image without a size yet takes all the width it's offered, which
+ * would squeeze the title out.
+ */
+@Composable
+private fun TitleIcon(url: FabricUrl) {
+    val heightPx = with(LocalDensity.current) { TitleIconHeight.roundToPx() }
+    var aspectRatio by remember(url) { mutableStateOf<Float?>(null) }
+    AsyncImage(
+        model = ImageRequest.Builder(LocalPlatformContext.current)
+            .data(url)
+            // Its box has no width to size the request from until it loads.
+            .size(Size(Dimension.Undefined, Dimension(heightPx)))
+            .build(),
+        contentDescription = null,
+        onSuccess = { state ->
+            val size = state.painter.intrinsicSize
+            if (size.isSpecified && size.width > 0 && size.height > 0) {
+                aspectRatio = size.width / size.height
+            }
+        },
+        modifier = Modifier
+            .height(TitleIconHeight)
+            .then(aspectRatio?.let { Modifier.aspectRatio(it) } ?: Modifier.width(0.dp))
+    )
+}
+
+private val TitleIconHeight = 24.dp
 
 @Composable
 private fun ViewAllButton(

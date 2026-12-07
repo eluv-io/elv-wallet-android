@@ -39,10 +39,11 @@ fun CardThemeEntity?.cardShape(aspectRatio: Float?, default: Shape): Shape {
     if (isCircular(aspectRatio)) {
         return CircleShape
     }
+    // Web's 5px and 20px, where a 960dp screen lays out like a 1600px web window.
     return when (theme.borderRadius) {
         CardBorderRadius.NONE -> RectangleShape
-        CardBorderRadius.SUBTLE -> RoundedCornerShape(5.dp)
-        CardBorderRadius.CURVED -> RoundedCornerShape(20.dp)
+        CardBorderRadius.SUBTLE -> RoundedCornerShape(3.dp)
+        CardBorderRadius.CURVED -> RoundedCornerShape(12.dp)
     }
 }
 

@@ -204,7 +204,8 @@ fun DynamicPageLayout(state: DynamicPageLayoutState) {
 
     LazyColumn(
         state = scrollState,
-        contentPadding = PaddingValues(bottom = 32.dp),
+        // Room below the last section once it's scrolled into view.
+        contentPadding = PaddingValues(bottom = 80.dp),
         modifier = Modifier
             .focusRequester(listFocusRequester)
             // Lazy lists are focus groups, so onEnter applies here. It has to redirect the focus

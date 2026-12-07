@@ -201,6 +201,9 @@ class MediaEntity : RealmObject, EntityWithPermissions {
         const val MEDIA_TYPE_LIVE = "Live"
         const val MEDIA_TYPE_VIDEO = "Video"
         const val MEDIA_TYPE_LIVE_VIDEO = "Live Video"
+
+        /** Media collections have no media_type, so [mediaType] falls back to their `type`. */
+        const val MEDIA_TYPE_COLLECTION = "collection"
     }
 
     class LockedStateEntity : EmbeddedRealmObject {

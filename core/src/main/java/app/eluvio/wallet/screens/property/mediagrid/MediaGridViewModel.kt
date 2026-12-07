@@ -7,6 +7,7 @@ import app.eluvio.wallet.app.BaseViewModel
 import app.eluvio.wallet.app.Events
 import app.eluvio.wallet.data.FabricUrl
 import app.eluvio.wallet.data.GridContentOverride
+import app.eluvio.wallet.data.entities.MediaEntity
 import app.eluvio.wallet.data.entities.v2.CardSize
 import app.eluvio.wallet.data.entities.v2.DisplayFormat
 import app.eluvio.wallet.data.entities.v2.MediaPageSectionEntity
@@ -21,11 +22,14 @@ import app.eluvio.wallet.data.permissions.PermissionResolver
 import app.eluvio.wallet.data.stores.ContentStore
 import app.eluvio.wallet.data.stores.PlaybackStore
 import app.eluvio.wallet.navigation.NavigationEvent
+import app.eluvio.wallet.navigation.asReplace
+import app.eluvio.wallet.navigation.onClickTarget
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState
 import app.eluvio.wallet.screens.property.toCarouselItems
 import app.eluvio.wallet.screens.property.toSectionFilter
 import app.eluvio.wallet.util.compose.cardTitleAlign
 import app.eluvio.wallet.util.logging.Log
+import app.eluvio.wallet.util.rx.mapNotNull
 import com.stavfx.nav3hiltvm.annotations.HiltNavArgViewModel
 import com.stavfx.nav3hiltvm.annotations.NavArg
 import io.reactivex.rxjava3.core.Flowable
@@ -150,6 +154,11 @@ open class MediaGridViewModel(
             return Flowable.error(RuntimeException("Media container not found"))
         } else if (mediaContainer.mediaItemsIds.isEmpty()) {
             return Flowable.error(RuntimeException("Media container is empty"))
+        } else if (
+            mediaContainer.mediaType == MediaEntity.MEDIA_TYPE_COLLECTION &&
+            mediaContainer.mediaItemsIds.size == 1
+        ) {
+            return observeSingleListCollection(mediaContainer, resolved)
         }
 
         return observeMediaItems(
@@ -158,6 +167,33 @@ open class MediaGridViewModel(
             resolved.property.permissionStates,
             mediaListId = mediaContainer.id,
         ).map { State(loading = false, title = mediaContainer.name, items = it) }
+    }
+
+    /**
+     * A collection with a single list acts as if that list was clicked instead. Resolve the list's
+     * permissions under the collection's (like we do for any container's items), then replace this
+     * screen with wherever clicking the list leads.
+     */
+    private fun observeSingleListCollection(
+        collection: MediaEntity,
+        resolved: PermissionContext.Resolved,
+    ): Flowable<State> {
+        val permissionStates = resolved.property.permissionStates
+        return contentStore.observeMediaItems(
+            permissionContext.propertyId,
+            collection.mediaItemsIds,
+            forceRefresh = false
+        )
+            .mapNotNull { it.firstOrNull() }
+            // Only decide where to go once, or we might navigate more than once.
+            .take(1)
+            .switchMap { list ->
+                PermissionResolver.resolvePermissions(list, collection.resolvedPermissions, permissionStates)
+                // The same context the list would get as an item in this collection's grid.
+                val listContext = permissionContext.copy(mediaItemId = list.id, mediaListId = collection.id)
+                navigateTo(list.onClickTarget(listContext)?.asReplace() ?: NavigationEvent.GoBack)
+                Flowable.empty()
+            }
     }
 
     /**

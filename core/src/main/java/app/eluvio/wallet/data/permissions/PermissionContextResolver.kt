@@ -41,18 +41,21 @@ class PermissionContextResolver @Inject constructor(
                 Flowable.just(context)
             }
 
-            context.sectionItem != null -> {
-                // sectionItem already exists, assume mediaItem is part of it.
-                Flowable.just(context.copy(mediaItem = context.sectionItem.media?.takeIf { it.id == mediaItemId }))
+            context.sectionItem?.media?.id == mediaItemId -> {
+                // The requested mediaItem is the sectionItem's own media.
+                Flowable.just(context.copy(mediaItem = context.sectionItem?.media))
             }
 
             else -> {
-                // mediaItem requested, but no SectionItem. Observe it separately and find closest parent
+                // mediaItem requested, but it isn't the SectionItem's media (e.g. a list inside a
+                // collection that is the SectionItem), or there's no SectionItem. Observe it
+                // separately and find closest parent
                 return contentStore.observeMediaItem(mediaItemId)
                     .doOnNext {
                         // Find the closes parent
                         val parentPermissions = with(context) {
-                            (sectionItem ?: section ?: page ?: property).resolvedPermissions
+                            sectionItem?.media?.resolvedPermissions
+                                ?: (sectionItem ?: section ?: page ?: property).resolvedPermissions
                         }
                         PermissionResolver.resolvePermissions(
                             it,

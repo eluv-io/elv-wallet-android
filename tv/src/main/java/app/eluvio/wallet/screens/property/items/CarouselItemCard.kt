@@ -62,7 +62,7 @@ fun CardSize.cardHeight(aspectRatio: Float?): Dp = when {
 
     else -> when (this) {
         CardSize.EXTRA_SMALL -> 85.dp
-        CardSize.SMALL -> 100.dp
+        CardSize.SMALL -> 110.dp
         CardSize.MEDIUM -> 118.dp
         CardSize.LARGE -> 140.dp
         CardSize.EXTRA_LARGE -> 167.dp

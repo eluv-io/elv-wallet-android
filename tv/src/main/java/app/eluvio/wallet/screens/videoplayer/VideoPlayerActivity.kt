@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
@@ -37,6 +36,7 @@ import app.eluvio.wallet.data.stores.TokenStore
 import app.eluvio.wallet.navigation.onClickTarget
 import app.eluvio.wallet.screens.property.upcoming.UpcomingVideoNavArgs
 import app.eluvio.wallet.screens.purchaseprompt.PurchasePromptNavArgs
+import app.eluvio.wallet.screens.videoplayer.ui.PlayerErrorPane
 import app.eluvio.wallet.screens.videoplayer.ui.ScrubThumbnailView
 import app.eluvio.wallet.screens.videoplayer.ui.StreamSelectionPane
 import app.eluvio.wallet.screens.videoplayer.ui.UpNextPane
@@ -112,6 +112,8 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
     private var streamsButton: View? = null
     private var streamSelectionPane: StreamSelectionPane? = null
     private var availableStreams: List<StreamItem> = emptyList()
+
+    private var errorPane: PlayerErrorPane? = null
 
     private var upNextPane: UpNextPane? = null
 
@@ -235,6 +237,8 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
             }
         }
 
+        errorPane = findViewById(R.id.video_player_error_pane)
+
         upNextPane = findViewById<UpNextPane>(R.id.video_player_up_next_pane)?.apply {
             onCancel = { declineUpNext() }
             onPlay = { offeredUpNextItem?.let { playUpNext(it) } }
@@ -306,12 +310,7 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
                 },
                 onError = {
                     Log.e("VideoPlayerFragment: Error fetching video options", it)
-                    Toast.makeText(
-                        this,
-                        "Error loading video. Try again later.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    finish()
+                    showError()
                 }
             )
             .addTo(disposables)
@@ -363,12 +362,7 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
                 },
                 onError = {
                     Log.e("VideoPlayerFragment: Error fetching video options", it)
-                    Toast.makeText(
-                        this,
-                        "Error loading video. Try again later.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    finish()
+                    showError()
                 }
             )
             .addTo(disposables)
@@ -498,15 +492,39 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
             exoPlayer?.seekToDefaultPosition()
             exoPlayer?.prepare()
         } else {
-            // Handle other errors
+            showError()
         }
+    }
+
+    /** Covers the player with a fullscreen error. The only way out is Back, which closes the player. */
+    private fun showError() {
+        if (errorPane?.isVisible == true) return
+        // When switching streams, the previous one could still be playing.
+        exoPlayer?.stop()
+        resetUpNext()
+        infoPane?.isVisible = false
+        streamSelectionPane?.isVisible = false
+        playerView?.useController = false
+        errorPane?.isVisible = true
+
+        val propertyId = navArgs.propertyId ?: return
+        propertyStore.observeMediaProperty(propertyId, forceRefresh = false)
+            .firstElement()
+            .observeOn(AndroidSchedulers.mainThread())
+            .subscribeBy(
+                onSuccess = { errorPane?.setBackgroundImage(it.bgImageWithFallback?.url) },
+                onError = { Log.w("Failed to load background for player error", it) }
+            )
+            .addTo(disposables)
     }
 
     override fun onResume() {
         super.onResume()
         Log.d("onResume")
         playerView?.onResume()
-        exoPlayer?.prepare()
+        if (errorPane?.isVisible != true) {
+            exoPlayer?.prepare()
+        }
     }
 
     override fun onPause() {
@@ -538,6 +556,7 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
         upNextPrefetchMessage?.cancel()
         upNextPrefetchMessage = null
         upNextPane = null
+        errorPane = null
         playerView = null
         exoPlayer?.release()
         exoPlayer = null
@@ -548,6 +567,13 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (errorPane?.isVisible == true) {
+            if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+                if (event.action == KeyEvent.ACTION_UP) finish()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
         if (upNextPane?.isVisible == true) {
             // Back declines the offer, same as pressing Cancel.
             if (event.keyCode == KeyEvent.KEYCODE_BACK) {

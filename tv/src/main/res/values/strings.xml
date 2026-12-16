@@ -15,4 +15,6 @@
     <string name="up_next_countdown">Up Next in %1$d</string>
     <string name="up_next_cancel">Cancel</string>
     <string name="up_next_play_now">Play now</string>
+
+    <string name="player_error_message">The media is not available</string>
 </resources>

@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +77,8 @@ fun SectionFilterRow(
      * Tabs still start at [startPadding].
      */
     horizontalBleed: Dp = 0.dp,
+    /** Centers the tabs when they fit. They still scroll from the start when they don't. */
+    centered: Boolean = false,
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
     val allFocusRequester = remember { FocusRequester() }
@@ -95,14 +99,20 @@ fun SectionFilterRow(
     // Lazy rows clip to their bounds, which would cut off the focused tab's scale and glow.
     // Draw past the row's edges by this much, without moving the tabs or the row.
     val verticalBleed = 16.dp
+    val listState = rememberLazyListState()
+    val overflows by remember {
+        derivedStateOf { listState.canScrollForward || listState.canScrollBackward }
+    }
     LazyRow(
+        state = listState,
         horizontalArrangement = Arrangement.spacedBy(
             // The web spaces box tabs 15px apart, plus each tab's 5px right margin.
             when (filter.style) {
                 SectionFilter.Style.BOX -> 20.dp
                 SectionFilter.Style.TEXT -> 8.dp
                 SectionFilter.Style.IMAGE -> 10.dp
-            }
+            },
+            if (centered) Alignment.CenterHorizontally else Alignment.Start,
         ),
         verticalAlignment = Alignment.CenterVertically,
         contentPadding = PaddingValues(
@@ -130,7 +140,10 @@ fun SectionFilterRow(
                     .thenIf(option.value.isEmpty()) { focusRequester(allFocusRequester) }
             )
         }
-        spacer(width = 20.dp)
+        // Only needed for scrolling, and would push centered tabs off center.
+        if (!centered || overflows) {
+            spacer(width = 20.dp)
+        }
     }
 }
 

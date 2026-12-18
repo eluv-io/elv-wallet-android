@@ -24,9 +24,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import app.eluvio.wallet.data.entities.MediaEntity
@@ -129,7 +132,12 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                 item(contentType = "title") {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.body_32,
+                        // A page title, not a row's.
+                        style = MaterialTheme.typography.body_32
+                            .copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+                        // The grid's padding is the same on both sides, so this centers on the
+                        // screen.
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -146,6 +154,7 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                         startPadding = 0.dp,
                         horizontalBleed = horizPadding,
                         modifier = Modifier.fillMaxWidth(),
+                        centered = true,
                     )
                 }
                 if (filteredItems.isEmpty()) {
@@ -153,6 +162,7 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                         Text(
                             text = "Nothing to display",
                             style = MaterialTheme.typography.body_32,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

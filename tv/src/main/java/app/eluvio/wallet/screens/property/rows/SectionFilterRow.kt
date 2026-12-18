@@ -2,15 +2,22 @@ package app.eluvio.wallet.screens.property.rows
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -25,6 +32,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,21 +47,27 @@ import app.eluvio.wallet.screens.property.DynamicPageLayoutState.CarouselItem
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState.Section.SectionFilter
 import app.eluvio.wallet.screens.property.ToolbarButtonFocusedGlow
 import app.eluvio.wallet.theme.body_32
+import app.eluvio.wallet.theme.label_24
 import app.eluvio.wallet.util.compose.thenIf
 import coil3.compose.AsyncImage
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.launch
 
 /**
- * A section's filter tabs. A tab is selected as soon as it gains focus.
+ * A section's filter tabs. Pressing a tab selects it. Pressing the selected tab goes back to all
+ * the items, and moves focus to the "All" tab, or to the first item when there's no such tab.
  * Styles follow the web wallet's (box: outlined chips, text: plain labels, image: the option's
- * image).
+ * image, with its name below while it's focused or selected).
  */
 @Composable
 fun SectionFilterRow(
     filter: SectionFilter,
-    selectedValue: String?,
+    /** Empty for "All", even when there's no tab for it. */
+    selectedValue: String,
     onValueSelected: (String) -> Unit,
+    /** Focuses the first of the items the tabs filter. */
+    focusItems: () -> Unit,
     startPadding: Dp,
     modifier: Modifier = Modifier,
     /**
@@ -63,6 +77,21 @@ fun SectionFilterRow(
     horizontalBleed: Dp = 0.dp,
 ) {
     val firstItemFocusRequester = remember { FocusRequester() }
+    val allFocusRequester = remember { FocusRequester() }
+    val hasAll = filter.options.any { it.value.isEmpty() }
+    val scope = rememberCoroutineScope()
+    val onPress: (String) -> Unit = { value ->
+        if (value != selectedValue) {
+            onValueSelected(value)
+        } else {
+            onValueSelected("")
+            scope.launch {
+                // Once the unfiltered items are drawn, so the first one is there to focus.
+                withFrameNanos { }
+                if (hasAll) allFocusRequester.requestFocus() else focusItems()
+            }
+        }
+    }
     // Lazy rows clip to their bounds, which would cut off the focused tab's scale and glow.
     // Draw past the row's edges by this much, without moving the tabs or the row.
     val verticalBleed = 16.dp
@@ -87,12 +116,18 @@ fun SectionFilterRow(
             .focusRestorer(firstItemFocusRequester),
     ) {
         itemsIndexed(filter.options) { index, option ->
+            val selected = selectedValue == option.value
             FilterTab(
                 option = option,
                 filter = filter,
-                selected = selectedValue == option.value,
-                onSelected = onValueSelected,
-                modifier = Modifier.thenIf(index == 0) { focusRequester(firstItemFocusRequester) }
+                selected = selected,
+                // With no "All" tab to show that nothing is filtered out, every tab looks
+                // selected instead.
+                looksSelected = selected || (!hasAll && selectedValue.isEmpty()),
+                onSelected = onPress,
+                modifier = Modifier
+                    .thenIf(index == 0) { focusRequester(firstItemFocusRequester) }
+                    .thenIf(option.value.isEmpty()) { focusRequester(allFocusRequester) }
             )
         }
         spacer(width = 20.dp)
@@ -104,21 +139,19 @@ private fun FilterTab(
     option: SectionFilter.Option,
     filter: SectionFilter,
     selected: Boolean,
+    looksSelected: Boolean,
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val label = option.value.ifEmpty { "All" }
-    val tabModifier = modifier.onFocusChanged {
-        if (it.hasFocus) {
-            onSelected(option.value)
-        }
-    }
+    var focused by remember { mutableStateOf(false) }
+    val tabModifier = modifier.onFocusChanged { focused = it.hasFocus }
     when (filter.style) {
         SectionFilter.Style.TEXT -> Surface(
             onClick = { onSelected(option.value) },
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = Color.Transparent,
-                contentColor = if (selected) Color.White else Color(0xFF7B7B7B),
+                contentColor = if (looksSelected) Color.White else Color(0xFF7B7B7B),
                 pressedContainerColor = Color.Transparent,
                 disabledContainerColor = Color.Transparent,
             ),
@@ -154,8 +187,8 @@ private fun FilterTab(
                 // like the top action buttons.
                 glow = ClickableSurfaceDefaults.glow(focusedGlow = ToolbarButtonFocusedGlow),
                 colors = ClickableSurfaceDefaults.colors(
-                    containerColor = if (selected) activeColor else Color.Transparent,
-                    contentColor = if (selected) Color.Black else unselectedColor,
+                    containerColor = if (looksSelected) activeColor else Color.Transparent,
+                    contentColor = if (looksSelected) Color.Black else unselectedColor,
                     focusedContainerColor = activeColor,
                     focusedContentColor = Color.Black,
                     pressedContainerColor = activeColor,
@@ -163,7 +196,7 @@ private fun FilterTab(
                 ),
                 border = ClickableSurfaceDefaults.border(
                     border = Border(
-                        BorderStroke(1.dp, if (selected) activeColor else unselectedColor)
+                        BorderStroke(1.dp, if (looksSelected) activeColor else unselectedColor)
                     ),
                     focusedBorder = Border(BorderStroke(1.dp, activeColor)),
                 ),
@@ -183,23 +216,40 @@ private fun FilterTab(
             }
         }
 
-        SectionFilter.Style.IMAGE -> Surface(
-            onClick = { onSelected(option.value) },
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(13.dp)),
-            colors = ClickableSurfaceDefaults.colors(
-                containerColor = Color.Transparent,
-                focusedContainerColor = Color.Transparent,
-                pressedContainerColor = Color.Transparent,
-            ),
-            modifier = tabModifier
-        ) {
-            AsyncImage(
-                model = option.image,
-                contentDescription = label,
-                contentScale = ContentScale.Fit,
+        SectionFilter.Style.IMAGE -> Box {
+            Surface(
+                onClick = { onSelected(option.value) },
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(13.dp)),
+                colors = ClickableSurfaceDefaults.colors(
+                    containerColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    pressedContainerColor = Color.Transparent,
+                ),
+                // Room for the name below.
+                modifier = tabModifier.padding(bottom = 20.dp)
+            ) {
+                AsyncImage(
+                    model = option.image,
+                    contentDescription = label,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(80.dp)
+                        .alpha(if (looksSelected) 1f else 0.5f),
+                )
+            }
+            // The name while focused or selected, a touch smaller than card titles. "All" has
+            // none, and none show while every tab only looks selected. It's as wide as the tab
+            // (matchParentSize), so a long name is cut off instead of widening it.
+            Text(
+                text = option.value,
+                style = MaterialTheme.typography.label_24.copy(fontSize = 8.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .height(80.dp)
-                    .alpha(if (selected) 1f else 0.5f),
+                    .matchParentSize()
+                    .wrapContentHeight(Alignment.Bottom)
+                    .alpha(if (selected || focused) 1f else 0f),
             )
         }
     }

@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import app.eluvio.wallet.util.compose.thenIf
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -89,10 +92,9 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
             )
         }
         val filter = state.filter
-        // Starts on the first tab, which is "All" when there is one.
-        var selectedFilterValue by remember(filter) {
-            mutableStateOf(filter?.options?.firstOrNull()?.value)
-        }
+        // Starts on "All", even when there's no tab for it.
+        var selectedFilterValue by remember(filter) { mutableStateOf("") }
+        val firstCardFocusRequester = remember { FocusRequester() }
         val allItems = remember(state.items) { state.items.toImmutableList() }
         val filteredItems = rememberFilteredItems(allItems, filter, selectedFilterValue)
 
@@ -138,6 +140,7 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                         filter = filter,
                         selectedValue = selectedFilterValue,
                         onValueSelected = { selectedFilterValue = it },
+                        focusItems = { firstCardFocusRequester.requestFocus() },
                         // The grid already has its own padding, so line up with it, but draw
                         // into it so the focused tab isn't clipped.
                         startPadding = 0.dp,
@@ -155,12 +158,17 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
                     }
                 }
             }
-            items(rows, contentType = { "row" }) { row ->
+            itemsIndexed(rows, contentType = { _, _ -> "row" }) { rowIndex, row ->
                 GridRowCards(
                     row,
                     spacing = horizCardSpacing,
                     alignment = state.justification.alignment,
                     titleAlign = state.titleAlign,
+                    cardModifier = { indexInRow ->
+                        Modifier.thenIf(rowIndex == 0 && indexInRow == 0) {
+                            focusRequester(firstCardFocusRequester)
+                        }
+                    },
                 )
             }
         }

@@ -190,10 +190,12 @@ private fun CarouselSectionContent(
                 val startPadding = if (showLogo) 30.dp else Overscan.horizontalPadding
 
                 val filter = item.filter
-                // Starts on the first tab, which is "All" when there is one.
-                var selectedFilterValue by remember(filter) {
-                    mutableStateOf(filter?.options?.firstOrNull()?.value)
-                }
+                // Starts on "All", even when there's no tab for it.
+                var selectedFilterValue by remember(filter) { mutableStateOf("") }
+                // The page's own requester, when it has one for this section's first card: a
+                // card takes one requester.
+                val firstCardFocusRequester =
+                    firstItemFocusRequester ?: remember { FocusRequester() }
                 val filterRowFocusRequester = remember { FocusRequester() }
 
                 // Title and View All always share the top row, with the filter tabs below it.
@@ -217,6 +219,7 @@ private fun CarouselSectionContent(
                         filter = filter,
                         selectedValue = selectedFilterValue,
                         onValueSelected = { selectedFilterValue = it },
+                        focusItems = { firstCardFocusRequester.requestFocus() },
                         startPadding = startPadding,
                         modifier = Modifier
                             .focusRequester(filterRowFocusRequester)
@@ -264,7 +267,7 @@ private fun CarouselSectionContent(
                         titleAlign = display.cardTitleAlign,
                         alignment = display.sectionAlignment,
                         gridColumns = gridColumns,
-                        firstItemFocusRequester = firstItemFocusRequester,
+                        firstItemFocusRequester = firstCardFocusRequester,
                         modifier = exitFocusModifier
                             .focusRequester(itemsFocusRequester)
                             .onGloballyPositioned { logoTopPaddingPx = it.boundsInParent().top }

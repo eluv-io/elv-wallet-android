@@ -63,7 +63,7 @@ class SectionGridsState internal constructor() {
     internal var pageWidthPx by mutableIntStateOf(0)
     internal var density by mutableStateOf(Density(1f))
 
-    /** The selected filter tab of each grid, by its key. Absent means the first tab. */
+    /** The selected filter tab of each grid, by its key. Absent means "All", even without a tab. */
     private val selectedFilters = mutableStateMapOf<String, String>()
 
     /** The measured height of each item a grid is split into, by "key:index". */
@@ -73,7 +73,7 @@ class SectionGridsState internal constructor() {
     private val firstRowRequesters = mutableMapOf<String, FocusRequester>()
 
     internal fun selectedFilter(key: String, filter: DynamicPageLayoutState.Section.SectionFilter?) =
-        selectedFilters[key] ?: filter?.options?.firstOrNull()?.value
+        selectedFilters[key] ?: ""
 
     internal fun selectFilter(key: String, value: String) {
         selectedFilters[key] = value
@@ -190,6 +190,9 @@ fun LazyListScope.gridSection(
                         filter = filter,
                         selectedValue = selectedFilter,
                         onValueSelected = { grids.selectFilter(key, it) },
+                        focusItems = {
+                            grids.firstRowRequester(key).requestFocus(FocusDirection.Enter)
+                        },
                         startPadding = startPadding,
                         modifier = Modifier.padding(top = 8.dp),
                     )

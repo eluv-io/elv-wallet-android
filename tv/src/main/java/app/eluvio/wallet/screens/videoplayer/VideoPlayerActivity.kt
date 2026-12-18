@@ -512,7 +512,10 @@ class VideoPlayerActivity : FragmentActivity(), Player.Listener {
             .firstElement()
             .observeOn(AndroidSchedulers.mainThread())
             .subscribeBy(
-                onSuccess = { errorPane?.setBackgroundImage(it.bgImageWithFallback?.url) },
+                onSuccess = {
+                    errorPane?.setBackgroundImage(it.bgImageWithFallback?.url)
+                    errorPane?.setMessage(it.mediaNotAvailableMessage)
+                },
                 onError = { Log.w("Failed to load background for player error", it) }
             )
             .addTo(disposables)

@@ -52,6 +52,9 @@ data class MediaPropertyDto(
     val mainPageInaccessible: Boolean? = null,
     @field:Json(name = "main_page_inaccessible_message")
     val mainPageInaccessibleMessage: String? = null,
+    // Shown on the player's fullscreen error when this Property's media can't be played.
+    @field:Json(name = "media_not_available_message")
+    val mediaNotAvailableMessage: String? = null,
     val show_property_selection: Boolean?,
     val property_selection: List<PropertySelectionDto>?,
 

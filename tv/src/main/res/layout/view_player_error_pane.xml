@@ -13,10 +13,13 @@
         android:layout_height="match_parent"
         android:background="#80000000" />
 
+    <!-- A Property's message can run longer than a line, like tvOS. -->
     <TextView
+        android:id="@+id/player_error_message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:maxWidth="800dp"
         android:drawableTop="@drawable/ic_lock"
         android:drawablePadding="26dp"
         android:fontFamily="@font/inter_semibold"

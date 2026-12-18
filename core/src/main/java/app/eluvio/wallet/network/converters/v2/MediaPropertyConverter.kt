@@ -42,6 +42,7 @@ fun MediaPropertyDto.toEntity(baseUrl: String): MediaPropertyEntity? {
         mainPageDescription = dto.mainPageDescription?.ifBlank { null }
         mainPageInaccessible = dto.mainPageInaccessible == true
         mainPageInaccessibleMessage = dto.mainPageInaccessibleMessage?.ifBlank { null }
+        mediaNotAvailableMessage = dto.mediaNotAvailableMessage?.ifBlank { null }
         mainPage = dto.mainPage.toEntity(id, baseUrl)
         subpropertySelection = dto.property_selection
             .takeIf { dto.show_property_selection == true }

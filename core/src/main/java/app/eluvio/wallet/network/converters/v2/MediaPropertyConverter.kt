@@ -103,6 +103,7 @@ private fun HeaderLinkDto.toEntity(baseUrl: String): HeaderLinkEntity? {
             }
         }
         visibility = dto.visibility?.ifEmpty { null }
+        permissions = dto.permissions.toRealmListOrEmpty()
     }
     return entity.takeIf { it.pageId != null || it.propertyId != null || it.url != null }
 }

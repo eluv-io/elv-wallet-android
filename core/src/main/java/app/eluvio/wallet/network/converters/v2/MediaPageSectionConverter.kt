@@ -144,6 +144,8 @@ private fun HeroActionDto.toEntity(): HeroActionEntity? {
             }
         }
         text = dto.button?.text?.ifEmpty { null }
+        visibility = dto.visibility?.ifEmpty { null }
+        permissions = dto.permissions.toRealmListOrEmpty()
         backgroundColor = dto.button?.backgroundColor?.ifEmpty { null }
         textColor = dto.button?.textColor?.ifEmpty { null }
         borderColor = dto.button?.borderColor?.ifEmpty { null }

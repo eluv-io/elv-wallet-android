@@ -181,12 +181,16 @@ data class HeaderLinkDto(
     val subpropertyPage: String?,
     /** Defined for "link" links. */
     val url: String?,
-    /** "always", "authenticated" or "unauthenticated". */
+    /**
+     * "always", "authorized", "authenticated", "unauthorized", "unauthenticated" or
+     * "unauthenticated_or_unauthorized". See [app.eluvio.wallet.data.permissions.isActionVisible].
+     */
     val visibility: String?,
+    /** Permission item ids, for the "authorized"/"unauthorized" [visibility] values. */
+    val permissions: List<String>?,
     @field:Json(name = "hide_on_tv")
     val hideOnTv: Boolean?,
-    // Not parsed on purpose: "text_color" (all links share one color, regardless of config) and
-    // "permissions" (not supported yet).
+    // Not parsed on purpose: "text_color" (all links share one color, regardless of config).
 )
 
 @JsonClass(generateAdapter = true)

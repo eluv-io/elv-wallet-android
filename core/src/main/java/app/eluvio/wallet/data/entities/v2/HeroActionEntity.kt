@@ -1,10 +1,12 @@
 package app.eluvio.wallet.data.entities.v2
 
+import app.eluvio.wallet.data.permissions.isActionVisible
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import io.github.xilinjia.krdb.ext.realmListOf
 import io.github.xilinjia.krdb.types.EmbeddedRealmObject
 import io.github.xilinjia.krdb.types.TypedRealmObject
 import kotlin.reflect.KClass
@@ -26,13 +28,18 @@ class HeroActionEntity : EmbeddedRealmObject {
 
     var text: String? = null
 
+    /** Who sees this action, together with [permissions]. See [isActionVisible]. Null for "always". */
+    var visibility: String? = null
+    /** Permission item ids, for the "authorized"/"unauthorized" [visibility] values. */
+    var permissions = realmListOf<String>()
+
     var backgroundColor: String? = null
     var textColor: String? = null
     var borderColor: String? = null
     var borderRadius: Int? = null
 
     override fun toString(): String {
-        return "HeroActionEntity(id='$id', behavior=$behavior, mediaId=$mediaId, pageId=$pageId, propertyId=$propertyId, url=$url, text=$text, backgroundColor=$backgroundColor, textColor=$textColor, borderColor=$borderColor, borderRadius=$borderRadius)"
+        return "HeroActionEntity(id='$id', behavior=$behavior, mediaId=$mediaId, pageId=$pageId, propertyId=$propertyId, url=$url, text=$text, visibility=$visibility, permissions=$permissions, backgroundColor=$backgroundColor, textColor=$textColor, borderColor=$borderColor, borderRadius=$borderRadius)"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -48,6 +55,8 @@ class HeroActionEntity : EmbeddedRealmObject {
         if (propertyId != other.propertyId) return false
         if (url != other.url) return false
         if (text != other.text) return false
+        if (visibility != other.visibility) return false
+        if (permissions != other.permissions) return false
         if (backgroundColor != other.backgroundColor) return false
         if (textColor != other.textColor) return false
         if (borderColor != other.borderColor) return false
@@ -64,6 +73,8 @@ class HeroActionEntity : EmbeddedRealmObject {
         result = 31 * result + (propertyId?.hashCode() ?: 0)
         result = 31 * result + (url?.hashCode() ?: 0)
         result = 31 * result + (text?.hashCode() ?: 0)
+        result = 31 * result + (visibility?.hashCode() ?: 0)
+        result = 31 * result + permissions.hashCode()
         result = 31 * result + (backgroundColor?.hashCode() ?: 0)
         result = 31 * result + (textColor?.hashCode() ?: 0)
         result = 31 * result + (borderColor?.hashCode() ?: 0)

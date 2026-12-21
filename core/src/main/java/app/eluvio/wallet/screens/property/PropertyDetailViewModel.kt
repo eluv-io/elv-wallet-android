@@ -13,6 +13,7 @@ import app.eluvio.wallet.data.entities.v2.MediaPropertyEntity
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.resolveCardTheme
 import app.eluvio.wallet.data.permissions.PermissionContext
+import app.eluvio.wallet.data.permissions.isActionVisible
 import app.eluvio.wallet.core.BuildConfig
 import app.eluvio.wallet.data.stores.ContentStore
 import app.eluvio.wallet.data.stores.MediaPropertyStore
@@ -240,7 +241,9 @@ open class PropertyDetailViewModel(
         isLoggedIn: Boolean,
     ): ImmutableList<DynamicPageLayoutState.HeaderMenuItem>? {
         if (!property.hasHeaderLinks) return null
-        val links = property.headerLinks.filter { it.isVisible(isLoggedIn) }
+        val links = property.headerLinks.filter {
+            isActionVisible(it.visibility, it.permissions, isLoggedIn, property.permissionStates)
+        }
         if (links.isEmpty()) return persistentListOf()
 
         val mainPageId = property.mainPage?.id

@@ -129,6 +129,13 @@ data class HeroActionDto(
     /** When true, we drop the action entirely and never show a button for it. */
     @field:Json(name = "hide_on_tv")
     val hideOnTv: Boolean?,
+    /**
+     * "always", "authorized", "authenticated", "unauthorized", "unauthenticated" or
+     * "unauthenticated_or_unauthorized". See [app.eluvio.wallet.data.permissions.isActionVisible].
+     */
+    val visibility: String?,
+    /** Permission item ids, for the "authorized"/"unauthorized" [visibility] values. */
+    val permissions: List<String>?,
 
     /**
      * The button's text and styling. Actions also carry legacy "text"/"label"/"colors"/

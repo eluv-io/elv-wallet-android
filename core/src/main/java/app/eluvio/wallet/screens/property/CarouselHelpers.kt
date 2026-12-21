@@ -14,6 +14,7 @@ import app.eluvio.wallet.data.entities.v2.display.CardThemeEntity
 import app.eluvio.wallet.data.entities.v2.display.DisplaySettings
 import app.eluvio.wallet.data.entities.v2.display.SimpleDisplaySettings
 import app.eluvio.wallet.data.permissions.PermissionContext
+import app.eluvio.wallet.data.permissions.isActionVisible
 import app.eluvio.wallet.data.stores.PlaybackStore
 import app.eluvio.wallet.navigation.asPush
 import app.eluvio.wallet.navigation.onClickTarget
@@ -57,9 +58,12 @@ fun MediaPageSectionEntity.toDynamicSections(
      * sub-sections of a "container" can each override the theme.
      */
     cardThemeResolver: (MediaPageSectionEntity) -> CardThemeEntity? = { null },
-    /** Hides sub-sections per [MediaPageSectionEntity.shouldHide]. Null skips the check. */
+    /**
+     * Hides sub-sections per [MediaPageSectionEntity.shouldHide], and hero actions per
+     * [isActionVisible]. Null skips both checks.
+     */
     isLoggedIn: Boolean? = null,
-    /** Styles the sections' filter tabs. */
+    /** Styles the sections' filter tabs, and holds the permission states hero actions check. */
     property: MediaPropertyEntity? = null,
 ): List<DynamicPageLayoutState.Section> {
     return when (type) {
@@ -76,7 +80,9 @@ fun MediaPageSectionEntity.toDynamicSections(
 
         MediaPageSectionEntity.TYPE_HERO -> this.toHeroSections(
             parentPermissionContext,
-            heroActionMedia
+            heroActionMedia,
+            isLoggedIn,
+            property,
         )
         MediaPageSectionEntity.TYPE_CONTAINER -> {
             // Create a title row if it exists
@@ -188,8 +194,11 @@ private fun DisplaySettings.heroDescription(): AnnotatedString? =
 private fun MediaPageSectionEntity.toHeroSections(
     parentPermissionContext: PermissionContext,
     heroActionMedia: Map<String, MediaEntity>,
+    isLoggedIn: Boolean?,
+    property: MediaPropertyEntity?,
 ): List<DynamicPageLayoutState.Section> {
     val permissionContext = parentPermissionContext.copy(sectionId = id)
+    val permissionStates = property?.permissionStates.orEmpty()
     return items.flatMap { item ->
         val sectionIdPrefix = "${this.id}-${item.id}"
         listOfNotNull(
@@ -209,6 +218,10 @@ private fun MediaPageSectionEntity.toHeroSections(
                 )
             },
             item.actions
+                .filter {
+                    isLoggedIn == null ||
+                        isActionVisible(it.visibility, it.permissions, isLoggedIn, permissionStates)
+                }
                 .mapNotNull { it.toHeroAction(permissionContext, heroActionMedia) }
                 .takeIf { it.isNotEmpty() }
                 ?.let {

@@ -1,11 +1,13 @@
 package app.eluvio.wallet.data.entities.v2
 
 import app.eluvio.wallet.data.entities.FabricUrlEntity
+import app.eluvio.wallet.data.permissions.isActionVisible
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import io.github.xilinjia.krdb.ext.realmListOf
 import io.github.xilinjia.krdb.types.EmbeddedRealmObject
 import io.github.xilinjia.krdb.types.TypedRealmObject
 import kotlin.reflect.KClass
@@ -27,17 +29,13 @@ class HeaderLinkEntity : EmbeddedRealmObject {
     var propertyId: String? = null
     var url: String? = null
 
-    /** One of the VISIBILITY_ constants, or null for "always". */
+    /** Who sees this link, together with [permissions]. See [isActionVisible]. Null for "always". */
     var visibility: String? = null
-
-    fun isVisible(isLoggedIn: Boolean): Boolean = when (visibility) {
-        VISIBILITY_AUTHENTICATED -> isLoggedIn
-        VISIBILITY_UNAUTHENTICATED -> !isLoggedIn
-        else -> true
-    }
+    /** Permission item ids, for the "authorized"/"unauthorized" [visibility] values. */
+    var permissions = realmListOf<String>()
 
     override fun toString(): String {
-        return "HeaderLinkEntity(id='$id', text='$text', icon=$icon, behavior=$behavior, pageId=$pageId, propertyId=$propertyId, url=$url, visibility=$visibility)"
+        return "HeaderLinkEntity(id='$id', text='$text', icon=$icon, behavior=$behavior, pageId=$pageId, propertyId=$propertyId, url=$url, visibility=$visibility, permissions=$permissions)"
     }
 
     override fun equals(other: Any?): Boolean {
@@ -54,6 +52,7 @@ class HeaderLinkEntity : EmbeddedRealmObject {
         if (propertyId != other.propertyId) return false
         if (url != other.url) return false
         if (visibility != other.visibility) return false
+        if (permissions != other.permissions) return false
 
         return true
     }
@@ -67,6 +66,7 @@ class HeaderLinkEntity : EmbeddedRealmObject {
         result = 31 * result + (propertyId?.hashCode() ?: 0)
         result = 31 * result + (url?.hashCode() ?: 0)
         result = 31 * result + (visibility?.hashCode() ?: 0)
+        result = 31 * result + permissions.hashCode()
         return result
     }
 
@@ -86,9 +86,6 @@ class HeaderLinkEntity : EmbeddedRealmObject {
             BEHAVIOR_PROPERTY_LINK,
             BEHAVIOR_SUBPROPERTY_LINK,
         )
-
-        const val VISIBILITY_AUTHENTICATED = "authenticated"
-        const val VISIBILITY_UNAUTHENTICATED = "unauthenticated"
     }
 
     @Module

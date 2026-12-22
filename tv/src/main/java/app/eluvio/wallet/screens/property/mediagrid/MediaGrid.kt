@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -41,6 +42,7 @@ import app.eluvio.wallet.screens.common.Overscan
 import app.eluvio.wallet.screens.property.DynamicPageLayoutState.CarouselItem
 import app.eluvio.wallet.screens.property.rows.GridRowCards
 import app.eluvio.wallet.screens.property.rows.SectionFilterRow
+import app.eluvio.wallet.screens.property.rows.TitleIcon
 import app.eluvio.wallet.screens.property.rows.alignment
 import app.eluvio.wallet.screens.property.rows.rememberFilteredItems
 import app.eluvio.wallet.screens.property.rows.webGridRows
@@ -130,16 +132,23 @@ private fun MediaGrid(state: MediaGridViewModel.State) {
         ) {
             state.title?.let {
                 item(contentType = "title") {
-                    Text(
-                        text = it,
-                        // A page title, not a row's.
-                        style = MaterialTheme.typography.body_32
-                            .copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
-                        // The grid's padding is the same on both sides, so this centers on the
-                        // screen.
-                        textAlign = TextAlign.Center,
+                    // The grid's padding is the same on both sides, so this centers on the
+                    // screen.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                         modifier = Modifier.fillMaxWidth()
-                    )
+                    ) {
+                        // Like a row's, the icon only shows next to a title.
+                        state.titleIconUrl?.let { url -> TitleIcon(url) }
+                        Text(
+                            text = it,
+                            // A page title, not a row's.
+                            style = MaterialTheme.typography.body_32
+                                .copy(fontSize = 22.sp, fontWeight = FontWeight.SemiBold),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
             if (filter != null) {

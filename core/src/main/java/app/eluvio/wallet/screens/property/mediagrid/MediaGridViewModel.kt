@@ -49,6 +49,8 @@ open class MediaGridViewModel(
     data class State(
         val loading: Boolean = true,
         val title: String? = null,
+        /** The section's title icon, shown before the title. */
+        val titleIconUrl: FabricUrl? = null,
         val items: List<DynamicPageLayoutState.CarouselItem> = emptyList(),
         val bgColor: String? = null,
         val bgImageUrl: FabricUrl? = null,
@@ -116,6 +118,7 @@ open class MediaGridViewModel(
             State(
                 loading = false,
                 title = display?.title,
+                titleIconUrl = display?.titleIconUrl,
                 items = items,
                 bgColor = display?.inlineBackgroundColor,
                 bgImageUrl = display?.inlineBackgroundImageUrl,

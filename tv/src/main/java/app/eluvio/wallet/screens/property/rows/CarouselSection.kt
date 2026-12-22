@@ -461,7 +461,7 @@ internal fun ColumnScope.TitleRow(
  * would squeeze the title out.
  */
 @Composable
-private fun TitleIcon(url: FabricUrl) {
+internal fun TitleIcon(url: FabricUrl) {
     val heightPx = with(LocalDensity.current) { TitleIconHeight.roundToPx() }
     var aspectRatio by remember(url) { mutableStateOf<Float?>(null) }
     AsyncImage(
